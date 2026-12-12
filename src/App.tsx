@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from './context/AuthContext';
 import {
   ArrowLeft,
   BookOpen,
@@ -7,6 +8,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  LogOut,
   Moon,
   Repeat,
   Shuffle,
@@ -86,6 +88,7 @@ function normalizeForCompare(str: string): string {
 }
 
 export function App() {
+  const { user, signOut } = useAuth();
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
@@ -870,6 +873,21 @@ export function App() {
           >
             {darkMode ? <Sun size={15} /> : <Moon size={15} />}
             {darkMode ? 'Light' : 'Dark'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            title={user?.email ? `Signed in as ${user.email}` : 'Sign out'}
+            style={{
+              ...pillStyle(false),
+              background: 'var(--surface)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text)',
+              padding: '6px 10px',
+            }}
+          >
+            <LogOut size={14} /> Sign out
           </button>
         </div>
       </header>
