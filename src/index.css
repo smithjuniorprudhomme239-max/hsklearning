@@ -1,0 +1,335 @@
+:root {
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --surface-muted: #f3f2ee;
+  --border: #e4e2dc;
+  --border-strong: #c8c4ba;
+  --text: #1c1b18;
+  --text-muted: #6e6b63;
+  --accent: #c83e37;
+  --accent-soft: #fdf1f0;
+  --correct: #1f7a4c;
+  --correct-bg: #eaf7f0;
+  --wrong: #c83e37;
+  --wrong-bg: #fdecec;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-zh: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --bg: #131316;
+  --surface: #1c1c21;
+  --surface-muted: #26262d;
+  --border: #303039;
+  --border-strong: #464654;
+  --text: #f2f2f4;
+  --text-muted: #a1a1ad;
+  --accent: #ef645d;
+  --accent-soft: rgba(239, 100, 93, 0.16);
+  --correct: #34c77b;
+  --correct-bg: rgba(52, 199, 123, 0.14);
+  --wrong: #f06a64;
+  --wrong-bg: rgba(240, 106, 100, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+button,
+select,
+input {
+  touch-action: manipulation;
+  font-family: inherit;
+}
+
+.zh {
+  font-family: var(--font-zh);
+}
+
+/* Main App Container */
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px clamp(14px, 4vw, 44px);
+  max-width: 1080px;
+  margin: 0 auto;
+  transition: padding-right 0.2s ease;
+}
+
+.app-shell.drawer-open {
+  max-width: 100%;
+  padding-right: 430px;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 0 24px;
+  gap: 28px;
+}
+
+.story-passage-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 24px clamp(18px, 3vw, 32px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Inputs */
+.chinese-input-field {
+  width: 100%;
+  padding: 22px 150px 22px 24px;
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+  border-radius: 16px;
+  color: var(--text);
+  outline: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.english-input-field {
+  width: 100%;
+  padding: 22px 24px;
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  border-radius: 16px;
+  color: var(--text);
+  outline: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.writing-textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 18px 20px;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.75;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  font-family: var(--font-zh);
+}
+
+.writing-textarea:focus {
+  border-color: var(--accent);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+.ime-candidate-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1.05rem;
+}
+
+/* Vocabulary Side Drawer */
+.vocab-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 410px;
+  max-width: 100vw;
+  background-color: var(--surface);
+  border-left: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+  z-index: 50;
+}
+
+.vocab-drawer-backdrop {
+  display: none;
+}
+
+/* Responsive Grids */
+.sets-grid-vocab {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+
+.sets-grid-sentences {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+}
+
+.stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+/* Tablet & Mobile */
+@media (max-width: 900px) {
+  .app-shell.drawer-open {
+    padding-right: clamp(14px, 4vw, 44px);
+  }
+
+  .vocab-drawer {
+    width: min(410px, 92vw);
+  }
+
+  .vocab-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.42);
+    z-index: 45;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 12px 12px 20px;
+  }
+
+  .app-header {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .app-nav {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .app-controls {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .app-controls select {
+    max-width: 148px;
+  }
+
+  .practice-main {
+    padding: 14px 0 16px;
+    gap: 16px;
+  }
+
+  .story-passage-card {
+    padding: 16px 14px;
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  .chinese-input-field {
+    padding: 16px 124px 16px 14px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+
+  .english-input-field {
+    padding: 16px 14px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+
+  .ime-candidate-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
+
+  .sets-grid-vocab {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sets-grid-vocab > div {
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+
+  .sets-grid-sentences,
+  .stories-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@keyframes pulseWave {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.speaker-wave {
+  animation: pulseWave 0.9s ease-in-out infinite;
+}

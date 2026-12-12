@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.codebuddy/
+*.tsbuildinfo
+*.local
+.DS_Store
