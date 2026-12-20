@@ -16,12 +16,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import { HSK4_WRITING_PROMPTS, HskWritingPrompt } from '../data/hsk4WritingPrompts';
-import { evaluateWritingWithDeepSeek, WritingFeedback } from '../utils/deepseek';
+import { DEEPSEEK_KEY_STORAGE, evaluateWritingWithDeepSeek, WritingFeedback } from '../utils/deepseek';
 import { lookupPinyinCandidates } from '../utils/pinyinIme';
 import { speakMandarin, stopMandarinSpeech } from '../utils/speech';
 import { SpeakerButton } from './SpeakerButton';
-
-const DEEPSEEK_KEY_STORAGE = 'hsk4_deepseek_api_key_v1';
 
 const PUNCTUATION_MAP: Record<string, string> = {
   ',': '，',

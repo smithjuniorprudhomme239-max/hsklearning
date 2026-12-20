@@ -35,8 +35,12 @@ import { StoryPractice } from './components/StoryPractice';
 import { WordDrillPractice } from './components/WordDrillPractice';
 import { WritingPractice } from './components/WritingPractice';
 import { TonePronunciationPractice } from './components/TonePronunciationPractice';
+import { SpeakPronunciationPractice } from './components/SpeakPronunciationPractice';
+import { OralQaPractice } from './components/OralQaPractice';
+import { CharWritingPractice } from './components/CharWritingPractice';
 import { HSK4_STORIES } from './data/hsk4Stories';
 import { HSK4_WRITING_PROMPTS } from './data/hsk4WritingPrompts';
+import { HSK4_ORAL_QUESTIONS } from './data/hsk4OralQuestions';
 import { chunkSentencesIntoSets, chunkVocabIntoSets } from './utils/vocabMatching';
 
 const hsk4Vocab = hsk4VocabRaw as HskVocabWord[];
@@ -46,13 +50,33 @@ const COMPLETED_SETS_STORAGE_KEY = 'hsk4_completed_sets_v1';
 const COMPLETED_SENTENCE_SETS_STORAGE_KEY = 'hsk4_completed_sentence_sets_v1';
 const COMPLETED_STORIES_STORAGE_KEY = 'hsk4_completed_stories_v1';
 const COMPLETED_WORDS_STORAGE_KEY = 'hsk4_completed_words_v1';
+const COMPLETED_SPOKEN_WORDS_STORAGE_KEY = 'hsk4_completed_spoken_words_v1';
+const COMPLETED_ORAL_QUESTIONS_STORAGE_KEY = 'hsk4_completed_oral_v1';
+const COMPLETED_DRAWN_WORDS_STORAGE_KEY = 'hsk4_completed_drawn_words_v1';
 const COMPLETED_WRITING_STORAGE_KEY = 'hsk4_completed_writing_v1';
 const THEME_STORAGE_KEY = 'hsk4_theme_v1';
 const SESSION_STORAGE_KEY = 'hsk4_session_v1';
 
-type Hsk4Mode = 'sentences' | 'vocab-sets' | 'stories' | 'writing' | 'tones';
+type Hsk4Mode =
+  | 'sentences'
+  | 'vocab-sets'
+  | 'stories'
+  | 'writing'
+  | 'tones'
+  | 'speaking'
+  | 'oral-qa'
+  | 'char-pad';
 
-const HSK4_MODES: Hsk4Mode[] = ['sentences', 'vocab-sets', 'stories', 'writing', 'tones'];
+const HSK4_MODES: Hsk4Mode[] = [
+  'sentences',
+  'vocab-sets',
+  'stories',
+  'writing',
+  'tones',
+  'speaking',
+  'oral-qa',
+  'char-pad',
+];
 
 interface SavedSession {
   activeLevel?: HskLevel;
@@ -138,6 +162,33 @@ export function App() {
   const [completedWordIds, setCompletedWordIds] = useState<Set<number>>(() => {
     try {
       const saved = localStorage.getItem(COMPLETED_WORDS_STORAGE_KEY);
+      if (saved) return new Set(JSON.parse(saved) as number[]);
+    } catch {
+      // ignore storage errors
+    }
+    return new Set();
+  });
+  const [completedSpokenWordIds, setCompletedSpokenWordIds] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_SPOKEN_WORDS_STORAGE_KEY);
+      if (saved) return new Set(JSON.parse(saved) as number[]);
+    } catch {
+      // ignore storage errors
+    }
+    return new Set();
+  });
+  const [completedOralQuestionIds, setCompletedOralQuestionIds] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_ORAL_QUESTIONS_STORAGE_KEY);
+      if (saved) return new Set(JSON.parse(saved) as number[]);
+    } catch {
+      // ignore storage errors
+    }
+    return new Set();
+  });
+  const [completedDrawnWordIds, setCompletedDrawnWordIds] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_DRAWN_WORDS_STORAGE_KEY);
       if (saved) return new Set(JSON.parse(saved) as number[]);
     } catch {
       // ignore storage errors
@@ -534,6 +585,62 @@ export function App() {
     });
   }, []);
 
+  const markSpokenWordComplete = useCallback((wordId: number) => {
+    setCompletedSpokenWordIds((prev) => {
+      if (prev.has(wordId)) return prev;
+      const next = new Set(prev);
+      next.add(wordId);
+      try {
+        localStorage.setItem(COMPLETED_SPOKEN_WORDS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const markOralQuestionComplete = useCallback((questionId: number) => {
+    setCompletedOralQuestionIds((prev) => {
+      if (prev.has(questionId)) return prev;
+      const next = new Set(prev);
+      next.add(questionId);
+      try {
+        localStorage.setItem(COMPLETED_ORAL_QUESTIONS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const markDrawnWordComplete = useCallback((wordId: number) => {
+    setCompletedDrawnWordIds((prev) => {
+      if (prev.has(wordId)) return prev;
+      const next = new Set(prev);
+      next.add(wordId);
+      try {
+        localStorage.setItem(COMPLETED_DRAWN_WORDS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleDrawnWordComplete = useCallback((wordId: number) => {
+    setCompletedDrawnWordIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(wordId)) next.delete(wordId);
+      else next.add(wordId);
+      try {
+        localStorage.setItem(COMPLETED_DRAWN_WORDS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
   const toggleWritingComplete = useCallback((promptId: number) => {
     setCompletedWritingIds((prev) => {
       const next = new Set(prev);
@@ -765,6 +872,72 @@ export function App() {
               >
                 Tones
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopMandarinSpeech();
+                  setIsSpeaking(false);
+                  setDrillWord(null);
+                  setHsk4Mode('speaking');
+                }}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: '7px',
+                  border: 'none',
+                  background: hsk4Mode === 'speaking' && !drillWord ? 'var(--surface)' : 'transparent',
+                  color: hsk4Mode === 'speaking' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  boxShadow: hsk4Mode === 'speaking' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                Speak
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopMandarinSpeech();
+                  setIsSpeaking(false);
+                  setDrillWord(null);
+                  setHsk4Mode('oral-qa');
+                }}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: '7px',
+                  border: 'none',
+                  background: hsk4Mode === 'oral-qa' && !drillWord ? 'var(--surface)' : 'transparent',
+                  color: hsk4Mode === 'oral-qa' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  boxShadow: hsk4Mode === 'oral-qa' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                Oral Q&amp;A ({HSK4_ORAL_QUESTIONS.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopMandarinSpeech();
+                  setIsSpeaking(false);
+                  setDrillWord(null);
+                  setHsk4Mode('char-pad');
+                }}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: '7px',
+                  border: 'none',
+                  background: hsk4Mode === 'char-pad' && !drillWord ? 'var(--surface)' : 'transparent',
+                  color: hsk4Mode === 'char-pad' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  boxShadow: hsk4Mode === 'char-pad' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                Hanzi Pad
+              </button>
             </div>
           )}
         </nav>
@@ -837,6 +1010,41 @@ export function App() {
               </select>
             )}
 
+            </>
+          )}
+
+          {activeLevel === 'hsk4' &&
+            (hsk4Mode === 'speaking' || hsk4Mode === 'oral-qa' || hsk4Mode === 'char-pad') &&
+            !drillWord && (
+            <>
+              <select
+                aria-label="Speech speed"
+                value={speechRate}
+                onChange={(e) => setSpeechRate(Number(e.target.value))}
+                style={selectStyle}
+                title="Speech speed (1.0x is normal tone & pace)"
+              >
+                <option value={1.0}>1.0x Normal</option>
+                <option value={0.85}>0.85x Clear</option>
+                <option value={0.7}>0.7x Slow</option>
+              </select>
+
+              {voices.length > 0 && (
+                <select
+                  aria-label="Mandarin voice"
+                  value={selectedVoiceURI}
+                  onChange={(e) => setSelectedVoiceURI(e.target.value)}
+                  style={{ ...selectStyle, maxWidth: '175px' }}
+                  title="Select Mandarin Chinese voice"
+                >
+                  {voices.map((v) => (
+                    <option key={v.voice.voiceURI} value={v.voice.voiceURI}>
+                      {v.isNatural ? '★ ' : ''}
+                      {v.voice.name.replace('Microsoft ', '').replace(' Online (Natural)', '')}
+                    </option>
+                  ))}
+                </select>
+              )}
             </>
           )}
 
@@ -961,6 +1169,29 @@ export function App() {
         />
       ) : hsk4Mode === 'tones' ? (
         <TonePronunciationPractice selectedVoiceURI={selectedVoiceURI} />
+      ) : hsk4Mode === 'speaking' ? (
+        <SpeakPronunciationPractice
+          selectedVoiceURI={selectedVoiceURI}
+          speechRate={speechRate}
+          completedWordIds={completedSpokenWordIds}
+          onMarkWordComplete={markSpokenWordComplete}
+        />
+      ) : hsk4Mode === 'oral-qa' ? (
+        <OralQaPractice
+          completedQuestionIds={completedOralQuestionIds}
+          onMarkQuestionComplete={markOralQuestionComplete}
+          selectedVoiceURI={selectedVoiceURI}
+          speechRate={speechRate}
+        />
+      ) : hsk4Mode === 'char-pad' ? (
+        <CharWritingPractice
+          selectedVoiceURI={selectedVoiceURI}
+          speechRate={speechRate}
+          completedWordIds={completedDrawnWordIds}
+          onMarkWordComplete={markDrawnWordComplete}
+          onToggleWordComplete={toggleDrawnWordComplete}
+          darkMode={darkMode}
+        />
       ) : hsk4Mode === 'writing' ? (
         <WritingPractice
           completedPromptIds={completedWritingIds}

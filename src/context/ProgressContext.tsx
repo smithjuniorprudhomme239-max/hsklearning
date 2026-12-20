@@ -7,6 +7,9 @@ const KEYS = {
   completedSentenceSets: 'hsk4_completed_sentence_sets_v1',
   completedStories: 'hsk4_completed_stories_v1',
   completedWords: 'hsk4_completed_words_v1',
+  completedSpokenWords: 'hsk4_completed_spoken_words_v1',
+  completedOralQuestions: 'hsk4_completed_oral_v1',
+  completedDrawnWords: 'hsk4_completed_drawn_words_v1',
   completedWriting: 'hsk4_completed_writing_v1',
   theme: 'hsk4_theme_v1',
   session: 'hsk4_session_v1',
@@ -19,6 +22,9 @@ interface ProgressData {
   completedSentenceSets: number[];
   completedStories: number[];
   completedWords: number[];
+  completedSpokenWords?: number[];
+  completedOralQuestions?: number[];
+  completedDrawnWords?: number[];
   completedWriting: number[];
   theme: string;
   session: unknown;
@@ -66,6 +72,9 @@ function readLocalProgress(): ProgressData {
     completedSentenceSets: readNumbers(KEYS.completedSentenceSets),
     completedStories: readNumbers(KEYS.completedStories),
     completedWords: readNumbers(KEYS.completedWords),
+    completedSpokenWords: readNumbers(KEYS.completedSpokenWords),
+    completedOralQuestions: readNumbers(KEYS.completedOralQuestions),
+    completedDrawnWords: readNumbers(KEYS.completedDrawnWords),
     completedWriting: readNumbers(KEYS.completedWriting),
     theme,
     session,
@@ -83,6 +92,18 @@ function writeLocalProgress(data: ProgressData): void {
     );
     localStorage.setItem(KEYS.completedStories, JSON.stringify(data.completedStories ?? []));
     localStorage.setItem(KEYS.completedWords, JSON.stringify(data.completedWords ?? []));
+    localStorage.setItem(
+      KEYS.completedSpokenWords,
+      JSON.stringify(data.completedSpokenWords ?? [])
+    );
+    localStorage.setItem(
+      KEYS.completedOralQuestions,
+      JSON.stringify(data.completedOralQuestions ?? [])
+    );
+    localStorage.setItem(
+      KEYS.completedDrawnWords,
+      JSON.stringify(data.completedDrawnWords ?? [])
+    );
     localStorage.setItem(KEYS.completedWriting, JSON.stringify(data.completedWriting ?? []));
     localStorage.setItem(KEYS.theme, data.theme ?? 'light');
     localStorage.setItem(KEYS.session, JSON.stringify(data.session ?? null));

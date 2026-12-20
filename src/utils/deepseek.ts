@@ -1,4 +1,7 @@
 import { HskWritingPrompt } from '../data/hsk4WritingPrompts';
+import { HskOralQuestion } from '../data/hsk4OralQuestions';
+
+export const DEEPSEEK_KEY_STORAGE = 'hsk4_deepseek_api_key_v1';
 
 export interface WritingCorrection {
   original: string;
@@ -15,6 +18,94 @@ export interface WritingFeedback {
   improvedVersion: string;
   nextTip: string;
   rawText?: string;
+}
+
+export interface OralSuggestion {
+  original: string;
+  better: string;
+  pinyin: string;
+  explanation: string;
+}
+
+export interface OralFeedback {
+  answeredQuestion: boolean;
+  score: number;
+  levelAssessment: string;
+  summary: string;
+  strengths: string[];
+  suggestions: OralSuggestion[];
+  naturalReplyZh: string;
+  naturalReplyPinyin: string;
+  followUpQuestionZh: string;
+  nextTip: string;
+  rawText?: string;
+}
+
+export interface EnglishToChineseTranslation {
+  englishInput: string;
+  simplifiedZh: string;
+  pinyin: string;
+  tip: string;
+}
+
+async function callDeepSeekJson(
+  apiKey: string,
+  systemPrompt: string,
+  userMessage: string,
+  temperature = 0.3
+): Promise<string> {
+  const trimmedKey = apiKey.trim();
+  if (!trimmedKey) {
+    throw new Error('Please enter your DeepSeek API key first.');
+  }
+
+  const response = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${trimmedKey}`,
+    },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMessage },
+      ],
+      temperature,
+      response_format: { type: 'json_object' },
+    }),
+  });
+
+  if (!response.ok) {
+    let errDetail = '';
+    try {
+      const errJson = (await response.json()) as { error?: { message?: string } };
+      errDetail = errJson?.error?.message ?? '';
+    } catch {
+      // ignore json parse error
+    }
+    if (response.status === 401) {
+      throw new Error('Invalid DeepSeek API key (401). Please double-check your key.');
+    }
+    throw new Error(
+      `DeepSeek API error (${response.status})${errDetail ? `: ${errDetail}` : '.'}`
+    );
+  }
+
+  const data = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = data.choices?.[0]?.message?.content?.trim();
+  if (!content) {
+    throw new Error('DeepSeek returned an empty response. Please try again.');
+  }
+
+  // Strip accidental markdown code fences if present
+  return content
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
 }
 
 export async function evaluateWritingWithDeepSeek(
@@ -61,56 +152,10 @@ Suggested New HSK 4 words: ${targetWordsStr}
 Student's Chinese writing:
 ${trimmedWriting}`;
 
-  const response = await fetch('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${trimmedKey}`,
-    },
-    body: JSON.stringify({
-      model: 'deepseek-chat',
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userMessage },
-      ],
-      temperature: 0.3,
-      response_format: { type: 'json_object' },
-    }),
-  });
-
-  if (!response.ok) {
-    let errDetail = '';
-    try {
-      const errJson = (await response.json()) as { error?: { message?: string } };
-      errDetail = errJson?.error?.message ?? '';
-    } catch {
-      // ignore json parse error
-    }
-    if (response.status === 401) {
-      throw new Error('Invalid DeepSeek API key (401). Please double-check your key.');
-    }
-    throw new Error(
-      `DeepSeek API error (${response.status})${errDetail ? `: ${errDetail}` : '.'}`
-    );
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const content = data.choices?.[0]?.message?.content?.trim();
-  if (!content) {
-    throw new Error('DeepSeek returned an empty response. Please try again.');
-  }
-
-  // Strip accidental markdown code fences if present
-  const cleaned = content
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim();
+  const content = await callDeepSeekJson(apiKey, systemPrompt, userMessage, 0.3);
 
   try {
-    const parsed = JSON.parse(cleaned) as Partial<WritingFeedback>;
+    const parsed = JSON.parse(content) as Partial<WritingFeedback>;
     return {
       score: typeof parsed.score === 'number' ? Math.max(0, Math.min(100, Math.round(parsed.score))) : 75,
       levelAssessment: parsed.levelAssessment || 'HSK 4 Review',
@@ -131,5 +176,141 @@ ${trimmedWriting}`;
       nextTip: '',
       rawText: content,
     };
+  }
+}
+
+export async function evaluateOralAnswerWithDeepSeek(
+  apiKey: string,
+  question: HskOralQuestion,
+  userAnswer: string
+): Promise<OralFeedback> {
+  const trimmedAnswer = userAnswer.trim();
+  if (!trimmedAnswer) {
+    throw new Error('Please record or enter your spoken answer before verifying.');
+  }
+
+  const hintsStr = question.hintWords.map((w) => `${w.zh} (${w.pinyin}: ${w.en})`).join(', ');
+
+  const systemPrompt = `You are a supportive, expert Mandarin Chinese speaking coach and official HSK Level 4 / HSKK Intermediate oral examiner.
+The student listened to an oral question in Mandarin and spoke their answer aloud (transcribed by browser speech-to-text, so minor punctuation omissions or occasional speech-recognition homophone quirks are possible).
+Verify whether the student's spoken answer directly and meaningfully answers the question, check grammar/word choice/naturalness, and provide practical speaking suggestions tailored to the question and their answer.
+
+Return ONLY a valid JSON object (no markdown fences) with this exact schema:
+{
+  "answeredQuestion": <true if the answer reasonably responds to the question in Chinese, false if off-topic/incomplete/unclear>,
+  "score": <integer 0-100>,
+  "levelAssessment": "<short label e.g. 'Natural HSK 4 Answer', 'Good — Minor Polish Needed', or 'Needs Stronger Connection to Question'>",
+  "summary": "<2-3 sentences of encouraging English evaluation addressing how well the spoken answer fits the question>",
+  "strengths": ["<strength 1 in English>", "<strength 2 in English>"],
+  "suggestions": [
+    {
+      "original": "<exact phrase from the student's answer or '(missing detail)' if they missed part of the question>",
+      "better": "<more natural spoken Mandarin phrase>",
+      "pinyin": "<tone-marked pinyin for 'better'>",
+      "explanation": "<concise English explanation tailored to the question>"
+    }
+  ],
+  "naturalReplyZh": "<a natural, conversational HSK 4 spoken Chinese answer preserving the student's own ideas and directly answering the full question>",
+  "naturalReplyPinyin": "<tone-marked pinyin for naturalReplyZh>",
+  "followUpQuestionZh": "<1 short natural follow-up question in Mandarin related to what the student said>",
+  "nextTip": "<one practical oral speaking suggestion for answering this type of question>"
+}
+If the answer is already completely natural and answers all parts of the question, "suggestions" can be an empty array [] or give 1 optional upgrade expression.`;
+
+  const userMessage = `Category: ${question.category}
+Question (ZH): ${question.questionZh}
+Question (EN): ${question.questionEn}
+Helpful HSK 4 vocabulary for this topic: ${hintsStr}
+
+Student's spoken answer (transcript):
+${trimmedAnswer}`;
+
+  const content = await callDeepSeekJson(apiKey, systemPrompt, userMessage, 0.35);
+
+  try {
+    const parsed = JSON.parse(content) as Partial<OralFeedback>;
+    const score =
+      typeof parsed.score === 'number' ? Math.max(0, Math.min(100, Math.round(parsed.score))) : 75;
+    return {
+      answeredQuestion:
+        typeof parsed.answeredQuestion === 'boolean' ? parsed.answeredQuestion : score >= 60,
+      score,
+      levelAssessment: parsed.levelAssessment || 'Oral Review',
+      summary: parsed.summary || 'Feedback received from DeepSeek.',
+      strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
+      suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+      naturalReplyZh: parsed.naturalReplyZh || trimmedAnswer,
+      naturalReplyPinyin: parsed.naturalReplyPinyin || '',
+      followUpQuestionZh: parsed.followUpQuestionZh || '',
+      nextTip: parsed.nextTip || '',
+    };
+  } catch {
+    return {
+      answeredQuestion: false,
+      score: 0,
+      levelAssessment: 'Raw Feedback',
+      summary: content,
+      strengths: [],
+      suggestions: [],
+      naturalReplyZh: '',
+      naturalReplyPinyin: '',
+      followUpQuestionZh: '',
+      nextTip: '',
+      rawText: content,
+    };
+  }
+}
+
+export async function translateEnglishToChineseWithDeepSeek(
+  apiKey: string,
+  question: HskOralQuestion,
+  englishText: string
+): Promise<EnglishToChineseTranslation> {
+  const trimmedEnglish = englishText.trim();
+  if (!trimmedEnglish) {
+    throw new Error('No English speech was captured. Try speaking again or type your English sentence.');
+  }
+
+  const systemPrompt = `You are a helpful Mandarin Chinese speaking tutor for an HSK Level 4 student.
+The student heard an oral Chinese question and answered in English because they did not know how to say it in Chinese.
+Translate what the student said into natural, conversational Simplified Chinese (HSK 4 level where possible) as a direct spoken reply to the question.
+
+Return ONLY a valid JSON object (no markdown fences) with this exact schema:
+{
+  "simplifiedZh": "<natural Simplified Chinese translation>",
+  "pinyin": "<full tone-marked pinyin for simplifiedZh>",
+  "tip": "<1 short English tip explaining a useful word or sentence pattern used>"
+}`;
+
+  const userMessage = `Original Question (ZH): ${question.questionZh}
+Original Question (EN): ${question.questionEn}
+
+What the student said in English:
+${trimmedEnglish}`;
+
+  const content = await callDeepSeekJson(apiKey, systemPrompt, userMessage, 0.25);
+
+  try {
+    const parsed = JSON.parse(content) as Partial<EnglishToChineseTranslation>;
+    const simplifiedZh = parsed.simplifiedZh?.trim();
+    if (!simplifiedZh) {
+      throw new Error('DeepSeek did not return a Chinese translation. Please try again.');
+    }
+    return {
+      englishInput: trimmedEnglish,
+      simplifiedZh,
+      pinyin: parsed.pinyin?.trim() || '',
+      tip: parsed.tip?.trim() || '',
+    };
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      return {
+        englishInput: trimmedEnglish,
+        simplifiedZh: content,
+        pinyin: '',
+        tip: '',
+      };
+    }
+    throw err;
   }
 }
