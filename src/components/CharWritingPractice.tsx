@@ -22,6 +22,7 @@ import { chunkVocabIntoSets } from '../utils/vocabMatching';
 import { speakMandarin, stopMandarinSpeech } from '../utils/speech';
 import { SpeakerButton } from './SpeakerButton';
 import { WordSentencesPanel } from './WordSentencesPanel';
+import { WholeWordPad } from './WholeWordPad';
 import {
   drawCenteredHanzi,
   evaluateHanziDrawing,
@@ -91,7 +92,25 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   const [showPinyin, setShowPinyin] = useState(true);
   const [showTestPinyinHint, setShowTestPinyinHint] = useState(false);
   const [showEnglish, setShowEnglish] = useState(true);
-  const [showGuide, setShowGuide] = useState(true);
+  const [showGuide, setShowGuide] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('hsk4_hanzi_show_guide_v1');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const toggleShowGuide = useCallback(() => {
+    setShowGuide((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('hsk4_hanzi_show_guide_v1', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
   const [revealedInTest, setRevealedInTest] = useState(false);
   const [isPeeking, setIsPeeking] = useState(false);
   const [autoLoop, setAutoLoop] = useState(true);
@@ -887,11 +906,12 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setShowGuide((v) => !v)}
+                onClick={toggleShowGuide}
                 style={pillStyle(showGuide)}
-                title="Show or hide the ghost character trace guide inside the pad"
+                title="Show or hide the pale ghost character hint inside the writing box"
               >
-                Trace Guide
+                {showGuide ? <Eye size={14} /> : <EyeOff size={14} />}
+                {showGuide ? 'Hint On' : 'Hint Off'}
               </button>
             </>
           ) : (
@@ -1251,7 +1271,19 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
             {gridStyle === 'mi' ? '米 Grid' : gridStyle === 'tian' ? '田 Grid' : 'Plain'}
           </button>
 
-          {!isTestMode && !showGuide && (
+          {!isTestMode && (
+            <button
+              type="button"
+              onClick={toggleShowGuide}
+              style={pillStyle(showGuide)}
+              title="Turn off or on the pale character hint inside the box"
+            >
+              {showGuide ? <Eye size={14} /> : <EyeOff size={14} />}
+              {showGuide ? 'Hint On' : 'Hint Off'}
+            </button>
+          )}
+
+          {!isTestMode && !showGuide && wordChars.length === 1 && (
             <button
               type="button"
               onPointerDown={() => setIsPeeking(true)}
@@ -1266,6 +1298,40 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           )}
         </div>
 
+        {/* Whole-word multi-character writing box when the word has > 1 character */}
+        {wordChars.length > 1 ? (
+          <WholeWordPad
+            wordChars={wordChars}
+            wordKey={`${currentWord.id}-${repCount}`}
+            showGuide={showGuide || isPeeking}
+            isTestMode={isTestMode}
+            revealedInTest={revealedInTest}
+            darkMode={darkMode}
+            inkHex={inkHex}
+            penSize={penSize}
+            penOnlyMode={penOnlyMode}
+            gridStyle={gridStyle}
+            onWordAllPassed={() => {
+              onMarkWordComplete(currentWord.id);
+              const targetReps = tenTimesModeRef.current ? TEN_TIMES_TARGET : 1;
+              const nextRep = repCountRef.current + 1;
+              repCountRef.current = nextRep;
+              setRepCount(nextRep);
+              if (nextRep < targetReps) {
+                autoAdvanceTimerRef.current = window.setTimeout(() => {
+                  handleStartNextRep();
+                }, 900);
+                return;
+              }
+              if (autoNext) {
+                autoAdvanceTimerRef.current = window.setTimeout(() => {
+                  goToWord(wordIndex + 1);
+                }, isTestMode ? 1400 : 1100);
+              }
+            }}
+          />
+        ) : (
+        <>
         {/* Tablet Writing Pad (Grid SVG + Guide Canvas + Pointer Ink Canvas) */}
         <div
           ref={padContainerRef}
@@ -1519,6 +1585,8 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
               <div style={{ fontSize: '0.84rem', color: 'var(--text)' }}>{checkResult.detail}</div>
             )}
           </div>
+        )}
+        </>
         )}
       </section>
 

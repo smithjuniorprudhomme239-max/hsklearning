@@ -933,3 +933,7 @@ textarea {
 .speaker-wave {
   animation: pulseWave 0.9s ease-in-out infinite;
 }
+
+.whole-word-cell:last-child {
+  border-right: none !important;
+}
