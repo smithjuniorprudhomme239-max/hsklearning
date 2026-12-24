@@ -32,6 +32,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   const [isReadingAll, setIsReadingAll] = useState(false);
 
   const cancelReadRef = useRef(false);
+  const playSessionRef = useRef(0);
   const readTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
 
@@ -55,6 +56,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
 
   // Reset reader when word changes
   useEffect(() => {
+    playSessionRef.current += 1;
     cancelReadRef.current = true;
     clearReadTimers();
     stopMandarinSpeech();
@@ -64,6 +66,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
 
   useEffect(() => {
     return () => {
+      playSessionRef.current += 1;
       cancelReadRef.current = true;
       clearReadTimers();
       stopMandarinSpeech();
@@ -72,6 +75,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   }, [clearReadTimers, onReadingStateChange]);
 
   const stopReading = useCallback(() => {
+    playSessionRef.current += 1;
     cancelReadRef.current = true;
     clearReadTimers();
     stopMandarinSpeech();
@@ -87,31 +91,42 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
         stopReading();
         return;
       }
-      cancelReadRef.current = true;
+      const sessionId = ++playSessionRef.current;
+      cancelReadRef.current = false;
       clearReadTimers();
       stopMandarinSpeech();
       setIsReadingAll(false);
       setActiveReadIndex(index);
       onReadingStateChange?.(true);
 
-      const maxDurationMs = Math.max(5000, target.zh.length * 600);
-      safetyTimerRef.current = window.setTimeout(() => {
-        setActiveReadIndex(null);
-      }, maxDurationMs);
+      const playLoop = () => {
+        if (cancelReadRef.current || playSessionRef.current !== sessionId) return;
 
-      speakMandarin({
-        text: target.zh,
-        voiceURI: selectedVoiceURI,
-        rate: speechRate,
-        onEnd: () => {
+        let finished = false;
+        const scheduleNext = () => {
+          if (finished || cancelReadRef.current || playSessionRef.current !== sessionId) return;
+          finished = true;
           clearReadTimers();
-          setActiveReadIndex(null);
-        },
-        onError: () => {
-          clearReadTimers();
-          setActiveReadIndex(null);
-        },
-      });
+          readTimerRef.current = window.setTimeout(playLoop, 850);
+        };
+
+        const maxDurationMs = Math.max(5000, target.zh.length * 600);
+        safetyTimerRef.current = window.setTimeout(scheduleNext, maxDurationMs);
+
+        speakMandarin({
+          text: target.zh,
+          voiceURI: selectedVoiceURI,
+          rate: speechRate,
+          onEnd: scheduleNext,
+          onError: () => {
+            if (playSessionRef.current !== sessionId) return;
+            clearReadTimers();
+            setActiveReadIndex(null);
+          },
+        });
+      };
+
+      playLoop();
     },
     [
       activeReadIndex,
@@ -128,6 +143,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   const readAllFrom = useCallback(
     (startIndex: number) => {
       if (allSentences.length === 0) return;
+      const sessionId = ++playSessionRef.current;
       cancelReadRef.current = false;
       clearReadTimers();
       stopMandarinSpeech();
@@ -135,10 +151,12 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
       onReadingStateChange?.(true);
 
       const playNext = (idx: number) => {
-        if (cancelReadRef.current || idx >= allSentences.length) {
-          clearReadTimers();
-          setIsReadingAll(false);
-          setActiveReadIndex(null);
+        if (cancelReadRef.current || playSessionRef.current !== sessionId || idx >= allSentences.length) {
+          if (playSessionRef.current === sessionId) {
+            clearReadTimers();
+            setIsReadingAll(false);
+            setActiveReadIndex(null);
+          }
           return;
         }
         const item = allSentences[idx];
@@ -148,7 +166,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
 
         let finished = false;
         const advance = () => {
-          if (finished || cancelReadRef.current) return;
+          if (finished || cancelReadRef.current || playSessionRef.current !== sessionId) return;
           finished = true;
           clearReadTimers();
           readTimerRef.current = window.setTimeout(() => playNext(idx + 1), 550);
@@ -163,6 +181,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
           rate: speechRate,
           onEnd: advance,
           onError: () => {
+            if (playSessionRef.current !== sessionId) return;
             clearReadTimers();
             setIsReadingAll(false);
             setActiveReadIndex(null);
@@ -319,8 +338,8 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
                     e.stopPropagation();
                     readSingle(idx);
                   }}
-                  title={isActive ? 'Stop sound' : 'Play sentence sound'}
-                  aria-label={isActive ? `Stop sentence ${idx + 1}` : `Play sentence ${idx + 1}`}
+                  title={isActive ? 'Stop repeating' : 'Repeat sentence sound'}
+                  aria-label={isActive ? `Stop repeating sentence ${idx + 1}` : `Repeat sentence ${idx + 1}`}
                   style={{
                     width: '34px',
                     height: '34px',
