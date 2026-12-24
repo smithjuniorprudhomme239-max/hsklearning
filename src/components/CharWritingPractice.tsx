@@ -15,6 +15,8 @@ import {
   Shuffle,
   Sparkles,
   Undo2,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import hsk4VocabRaw from '../data/hsk4Vocab.json';
 import { HskVocabWord } from '../types/hsk';
@@ -113,6 +115,14 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   }, []);
   const [revealedInTest, setRevealedInTest] = useState(false);
   const [isPeeking, setIsPeeking] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('hsk4_hanzi_word_sound_v1');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [autoLoop, setAutoLoop] = useState(true);
   const [isPausedManually, setIsPausedManually] = useState(false);
   const [loopTick, setLoopTick] = useState(0);
@@ -178,6 +188,28 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
       replayTimerRef.current = null;
     }
   }, []);
+
+  const toggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('hsk4_hanzi_word_sound_v1', String(next));
+      } catch {
+        // ignore
+      }
+      if (!next) {
+        clearReplayTimer();
+        if (!isReadingSentenceRef.current) {
+          stopMandarinSpeech();
+        }
+        setIsSpeaking(false);
+        setIsPausedManually(false);
+      } else {
+        setIsPausedManually(false);
+      }
+      return next;
+    });
+  }, [clearReplayTimer]);
 
   useEffect(() => {
     return () => {
@@ -551,11 +583,12 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
       selectedSetView === null ||
       isReadingSentence ||
       !currentWord ||
+      !soundOn ||
       !autoLoop ||
       isPausedManually ||
       allWordCharsPassed
     ) {
-      if (allWordCharsPassed || selectedSetView === null) {
+      if ((allWordCharsPassed || selectedSetView === null || !soundOn) && !isReadingSentenceRef.current) {
         stopMandarinSpeech();
         setIsSpeaking(false);
       }
@@ -616,6 +649,7 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   }, [
     selectedSetView,
     isReadingSentence,
+    soundOn,
     autoLoop,
     isPausedManually,
     allWordCharsPassed,
@@ -632,10 +666,10 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     if (isSpeaking) {
       stopMandarinSpeech();
       setIsSpeaking(false);
-      if (autoLoop) setIsPausedManually(true);
+      if (soundOn && autoLoop) setIsPausedManually(true);
       return;
     }
-    if (autoLoop) {
+    if (soundOn && autoLoop) {
       setIsPausedManually(false);
       setLoopTick((t) => t + 1);
       return;
@@ -934,11 +968,24 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           )}
           <button
             type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            style={pillStyle(soundOn)}
+            title="Turn the word sound on or off"
+          >
+            {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            {soundOn ? 'Sound On' : 'Sound Off'}
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setIsPausedManually(false);
               setAutoLoop((v) => !v);
             }}
-            style={pillStyle(autoLoop)}
+            style={{
+              ...pillStyle(soundOn && autoLoop),
+              opacity: soundOn ? 1 : 0.55,
+            }}
             title="Continuously read the word aloud while you write it"
           >
             <Repeat size={14} />
