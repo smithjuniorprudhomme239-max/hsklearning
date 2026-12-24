@@ -253,7 +253,7 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
 
       if (stroke.length === 1) {
         const pt = stroke[0];
-        const radius = Math.max(1.5, (baseWidth * (0.65 + pt.pressure * 0.7)) / 2);
+        const radius = Math.max(2.4, (baseWidth * (0.8 + pt.pressure * 0.6)) / 2);
         ctx.beginPath();
         ctx.arc(pt.x * size, pt.y * size, radius, 0, Math.PI * 2);
         ctx.fill();
@@ -266,7 +266,7 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
         const p1 = stroke[i];
         const pNext = stroke[i + 1] ?? p1;
         const avgPressure = (p0.pressure + p1.pressure) / 2;
-        ctx.lineWidth = Math.max(2, baseWidth * (0.62 + avgPressure * 0.75));
+        ctx.lineWidth = Math.max(3, baseWidth * (0.78 + avgPressure * 0.62));
 
         const startX = i === 1 ? p0.x * size : ((stroke[i - 2].x + p0.x) / 2) * size;
         const startY = i === 1 ? p0.y * size : ((stroke[i - 2].y + p0.y) / 2) * size;
@@ -330,7 +330,9 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   ): StrokePoint => {
     const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-    const normalizedPressure = pressure > 0 ? Math.min(1, Math.max(0.15, pressure)) : 0.5;
+    const rawP = pressure > 0 ? Math.min(1, pressure) : 0.6;
+    // Gentle sqrt curve so even very light stylus contact renders clearly
+    const normalizedPressure = Math.max(0.38, Math.pow(rawP, 0.55));
     return { x, y, pressure: normalizedPressure };
   };
 
@@ -347,7 +349,11 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
 
     const canvas = inkCanvasRef.current;
     if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture is unsupported on this device/browser
+    }
     activePointerIdRef.current = e.pointerId;
 
     const rect = canvas.getBoundingClientRect();
@@ -365,16 +371,17 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
 
-    // Use coalesced pointer events when supported (120Hz tablet stylus smoothness)
+    // Use coalesced pointer events when available; fall back to nativeEv if browser returns []
     const nativeEv = e.nativeEvent as PointerEvent;
-    const events =
-      typeof nativeEv.getCoalescedEvents === 'function' ? nativeEv.getCoalescedEvents() : [nativeEv];
+    const coalesced =
+      typeof nativeEv.getCoalescedEvents === 'function' ? nativeEv.getCoalescedEvents() : [];
+    const events = coalesced && coalesced.length > 0 ? coalesced : [nativeEv];
 
     const list = activeStrokeRef.current;
     for (const ev of events) {
       const pt = toNormalizedPoint(ev.clientX, ev.clientY, ev.pressure, rect);
       const last = list[list.length - 1];
-      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.003) {
+      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.0008) {
         list.push(pt);
       }
     }
@@ -1438,6 +1445,7 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={finishActiveStroke}
             onPointerCancel={finishActiveStroke}
+            onLostPointerCapture={finishActiveStroke}
             style={{
               position: 'absolute',
               inset: 0,
