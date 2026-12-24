@@ -78,7 +78,12 @@ function extractAlphaMask(ctx: CanvasRenderingContext2D, size: number, alphaThre
  * offscreen mask coverage (did you write all strokes?) and precision
  * (did your strokes stay on the character's shape?).
  */
-export function evaluateHanziDrawing(char: string, strokes: HanziStroke[]): HanziCheckResult {
+export function evaluateHanziDrawing(
+  char: string,
+  strokes: HanziStroke[],
+  options?: { strict?: boolean }
+): HanziCheckResult {
+  const strict = Boolean(options?.strict);
   if (strokes.length === 0) {
     return {
       passed: false,
@@ -177,8 +182,8 @@ export function evaluateHanziDrawing(char: string, strokes: HanziStroke[]): Hanz
     };
   }
 
-  const dilatedTarget = dilateBinaryMask(targetMask, size, 7);
-  const dilatedUser = dilateBinaryMask(userMask, size, 6);
+  const dilatedTarget = dilateBinaryMask(targetMask, size, strict ? 6 : 7);
+  const dilatedUser = dilateBinaryMask(userMask, size, strict ? 5 : 6);
 
   let coveredTarget = 0;
   for (let i = 0; i < size * size; i++) {
@@ -190,10 +195,34 @@ export function evaluateHanziDrawing(char: string, strokes: HanziStroke[]): Hanz
     if (userMask[i] && dilatedTarget[i]) inkInTargetZone++;
   }
 
+  // 3x3 regional ink check helps reject wrong characters that happen to overlap in the center
+  let regionPenalty = 0;
+  const cell = size / 3;
+  for (let ry = 0; ry < 3; ry++) {
+    for (let rx = 0; rx < 3; rx++) {
+      let regTarget = 0;
+      let regUser = 0;
+      for (let y = Math.floor(ry * cell); y < Math.floor((ry + 1) * cell); y++) {
+        for (let x = Math.floor(rx * cell); x < Math.floor((rx + 1) * cell); x++) {
+          const idx = y * size + x;
+          if (targetMask[idx]) regTarget++;
+          if (userMask[idx]) regUser++;
+        }
+      }
+      if (regTarget > 18 && regUser === 0) regionPenalty += 0.08;
+      if (regTarget === 0 && regUser > 24) regionPenalty += 0.08;
+    }
+  }
+
   const coverage = coveredTarget / targetCount;
   const precision = inkInTargetZone / userCount;
-  const score = Math.round((coverage * 0.62 + precision * 0.38) * 100);
-  const passed = coverage >= 0.56 && precision >= 0.54 && score >= 62;
+  const rawScore = (coverage * 0.58 + precision * 0.42 - (strict ? regionPenalty : regionPenalty * 0.5)) * 100;
+  const score = Math.max(0, Math.min(100, Math.round(rawScore)));
+
+  const minCov = strict ? 0.58 : 0.54;
+  const minPrec = strict ? 0.58 : 0.52;
+  const minScore = strict ? 64 : 60;
+  const passed = coverage >= minCov && precision >= minPrec && score >= minScore;
 
   if (passed) {
     return {
@@ -206,7 +235,21 @@ export function evaluateHanziDrawing(char: string, strokes: HanziStroke[]): Hanz
     };
   }
 
-  if (coverage < 0.56 && precision >= 0.54) {
+  if (strict) {
+    return {
+      passed: false,
+      score,
+      coverage,
+      precision,
+      headline: `Not quite right (${score}%)`,
+      detail:
+        coverage < minCov
+          ? 'Missing strokes or different character shape — listen to the word and try again, or tap Reveal.'
+          : 'Strokes do not match the expected character — clear and try writing the right character, or tap Reveal.',
+    };
+  }
+
+  if (coverage < minCov && precision >= minPrec) {
     return {
       passed: false,
       score,
@@ -217,7 +260,7 @@ export function evaluateHanziDrawing(char: string, strokes: HanziStroke[]): Hanz
     };
   }
 
-  if (precision < 0.54 && coverage >= 0.56) {
+  if (precision < minPrec && coverage >= minCov) {
     return {
       passed: false,
       score,

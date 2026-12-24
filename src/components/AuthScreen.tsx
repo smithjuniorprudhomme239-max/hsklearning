@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
+import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
-export const AuthScreen: React.FC = () => {
+interface AuthScreenProps {
+  onClose?: () => void;
+}
+
+export const AuthScreen: React.FC<AuthScreenProps> = ({ onClose }) => {
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -37,6 +42,7 @@ VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
     try {
       if (mode === 'signin') {
         await signIn(email.trim(), password);
+        onClose?.();
       } else {
         const result = await signUp(email.trim(), password);
         setMessage(
@@ -44,6 +50,7 @@ VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
             ? 'Check your email to confirm your account, then sign in.'
             : 'Account created. You are signed in.'
         );
+        if (!result.needsConfirmation) onClose?.();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
@@ -53,8 +60,37 @@ VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
   };
 
   return (
-    <main style={pageStyle}>
-      <form onSubmit={submit} style={cardStyle}>
+    <main
+      style={onClose ? modalBackdropStyle : pageStyle}
+      onClick={(e) => {
+        if (onClose && e.target === e.currentTarget) onClose();
+      }}
+    >
+      <form onSubmit={submit} style={{ ...cardStyle, position: 'relative' }}>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sign in dialog"
+            style={{
+              position: 'absolute',
+              top: '14px',
+              right: '14px',
+              border: 'none',
+              background: 'var(--surface-muted)',
+              color: 'var(--text)',
+              borderRadius: '8px',
+              width: 30,
+              height: 30,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <X size={16} />
+          </button>
+        )}
         <h1 style={{ margin: 0, fontSize: '1.5rem' }}>New HSK 4 Practice</h1>
         <p style={{ margin: '6px 0 20px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
           Sign in to save your progress to your own account.
@@ -106,8 +142,20 @@ VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY`}
   );
 };
 
+const modalBackdropStyle: React.CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  zIndex: 80,
+  background: 'rgba(0, 0, 0, 0.45)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '20px',
+};
+
 const pageStyle: React.CSSProperties = {
-  flex: 1,
+  minHeight: '100dvh',
+  width: '100%',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

@@ -8,16 +8,16 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
-  LogOut,
-  Moon,
+  LogIn,
+  Menu,
   Repeat,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
-  Sun,
 } from 'lucide-react';
 import hsk4VocabRaw from './data/hsk4Vocab.json';
 import { HSK4_SENTENCES } from './data/hsk4Sentences';
-import { HskLevel, HskSentenceItem, HskVocabWord } from './types/hsk';
+import { Hsk4Mode, HskLevel, HskSentenceItem, HskVocabWord } from './types/hsk';
 import {
   getMandarinVoices,
   MandarinVoiceOption,
@@ -38,6 +38,9 @@ import { TonePronunciationPractice } from './components/TonePronunciationPractic
 import { SpeakPronunciationPractice } from './components/SpeakPronunciationPractice';
 import { OralQaPractice } from './components/OralQaPractice';
 import { CharWritingPractice } from './components/CharWritingPractice';
+import { HomePage } from './components/HomePage';
+import { AppSidebar } from './components/AppSidebar';
+import { AuthScreen } from './components/AuthScreen';
 import { HSK4_STORIES } from './data/hsk4Stories';
 import { HSK4_WRITING_PROMPTS } from './data/hsk4WritingPrompts';
 import { HSK4_ORAL_QUESTIONS } from './data/hsk4OralQuestions';
@@ -57,17 +60,8 @@ const COMPLETED_WRITING_STORAGE_KEY = 'hsk4_completed_writing_v1';
 const THEME_STORAGE_KEY = 'hsk4_theme_v1';
 const SESSION_STORAGE_KEY = 'hsk4_session_v1';
 
-type Hsk4Mode =
-  | 'sentences'
-  | 'vocab-sets'
-  | 'stories'
-  | 'writing'
-  | 'tones'
-  | 'speaking'
-  | 'oral-qa'
-  | 'char-pad';
-
 const HSK4_MODES: Hsk4Mode[] = [
+  'home',
   'sentences',
   'vocab-sets',
   'stories',
@@ -76,6 +70,7 @@ const HSK4_MODES: Hsk4Mode[] = [
   'speaking',
   'oral-qa',
   'char-pad',
+  'test-writing',
 ];
 
 interface SavedSession {
@@ -126,7 +121,7 @@ export function App() {
   const [hsk4Mode, setHsk4Mode] = useState<Hsk4Mode>(
     initialSession.hsk4Mode && HSK4_MODES.includes(initialSession.hsk4Mode)
       ? initialSession.hsk4Mode
-      : 'sentences'
+      : 'home'
   );
   const [selectedSetNumber, setSelectedSetNumber] = useState<number | null>(() => {
     const n = initialSession.selectedSetNumber;
@@ -231,6 +226,9 @@ export function App() {
   const [showEnglish, setShowEnglish] = useState(true);
   const [hideSentence, setHideSentence] = useState(false);
   const [isVocabOpen, setIsVocabOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Audio state
   const [autoPlay, setAutoPlay] = useState(true);
@@ -243,8 +241,20 @@ export function App() {
   const [completedIds, setCompletedIds] = useState<Set<number>>(() => new Set());
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const audioMenuRef = useRef<HTMLDivElement>(null);
   const replayTimerRef = useRef<number | null>(null);
   const currentItem = items[currentIndex] ?? items[0];
+
+  useEffect(() => {
+    if (!isAudioMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (audioMenuRef.current && !audioMenuRef.current.contains(e.target as Node)) {
+        setIsAudioMenuOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    return () => window.removeEventListener('mousedown', onPointerDown);
+  }, [isAudioMenuOpen]);
 
   useEffect(() => {
     const theme = darkMode ? 'dark' : 'light';
@@ -681,6 +691,33 @@ export function App() {
     }
   }, [clearReplayTimer]);
 
+  const goHome = useCallback(() => {
+    clearReplayTimer();
+    stopMandarinSpeech();
+    setIsSpeaking(false);
+    setDrillWord(null);
+    setHsk4Mode('home');
+    setSelectedSetNumber(null);
+    setSelectedSentenceSetNumber(null);
+    setSelectedStoryId(null);
+    setIsVocabOpen(false);
+  }, [clearReplayTimer]);
+
+  const openMode = useCallback(
+    (mode: Hsk4Mode) => {
+      clearReplayTimer();
+      stopMandarinSpeech();
+      setIsSpeaking(false);
+      setDrillWord(null);
+      setHsk4Mode(mode);
+      setSelectedSetNumber(null);
+      setSelectedSentenceSetNumber(null);
+      setSelectedStoryId(null);
+      setIsVocabOpen(false);
+    },
+    [clearReplayTimer]
+  );
+
   // Global Alt+S shortcut for audio
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -693,413 +730,170 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleSpeak]);
 
+  const pageTitle = useMemo(() => {
+    if (activeLevel === 'hsk5') return 'HSK 5';
+    if (drillWord) return `Word Drill · ${drillWord.simplified}`;
+    switch (hsk4Mode) {
+      case 'home':
+        return 'Home';
+      case 'sentences':
+        return selectedSentenceSetNumber ? `Sentences · Set ${selectedSentenceSetNumber}` : 'Sentence Sets';
+      case 'vocab-sets':
+        return selectedSetNumber ? `Vocabulary · Set ${selectedSetNumber}` : 'Vocabulary Sets';
+      case 'stories':
+        return selectedStoryId
+          ? `Story ${selectedStoryId}`
+          : 'Stories';
+      case 'writing':
+        return 'Writing';
+      case 'tones':
+        return 'Tones & Pronunciation';
+      case 'speaking':
+        return 'Speak Pronunciation';
+      case 'oral-qa':
+        return 'Oral Q&A';
+      case 'char-pad':
+        return 'Hanzi Pad';
+      case 'test-writing':
+        return 'Test Writing';
+      default:
+        return 'New HSK 4';
+    }
+  }, [activeLevel, drillWord, hsk4Mode, selectedSentenceSetNumber, selectedSetNumber, selectedStoryId]);
+
+  const showAudioSettings =
+    activeLevel === 'hsk4' &&
+    !drillWord &&
+    (hsk4Mode === 'sentences' ||
+      hsk4Mode === 'speaking' ||
+      hsk4Mode === 'oral-qa' ||
+      hsk4Mode === 'char-pad' ||
+      hsk4Mode === 'test-writing');
+
   return (
-    <div className={`app-shell${isVocabOpen ? ' drawer-open' : ''}`}>
-      {/* Top Bar: Matches wireframe top-left ("New HSK 4   HSK 5") + subtle right controls */}
-      <header className="app-header">
-        <nav className="app-nav" aria-label="HSK Levels">
-          <button
-            type="button"
-            onClick={() => setActiveLevel('hsk4')}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '10px',
-              border: activeLevel === 'hsk4' ? '1.5px solid var(--accent)' : '1.5px solid transparent',
-              background: activeLevel === 'hsk4' ? 'var(--accent-soft)' : 'transparent',
-              color: activeLevel === 'hsk4' ? 'var(--accent)' : 'var(--text-muted)',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            New HSK 4
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveLevel('hsk5')}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '10px',
-              border: activeLevel === 'hsk5' ? '1.5px solid var(--accent)' : '1.5px solid transparent',
-              background: activeLevel === 'hsk5' ? 'var(--accent-soft)' : 'transparent',
-              color: activeLevel === 'hsk5' ? 'var(--accent)' : 'var(--text-muted)',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            HSK 5
-            <span
-              style={{
-                fontSize: '0.68rem',
-                fontWeight: 600,
-                padding: '2px 6px',
-                borderRadius: '999px',
-                background: 'var(--surface-muted)',
-                color: 'var(--text-muted)',
-              }}
-            >
-              Soon
-            </span>
-          </button>
+    <div className="app-layout">
+      <AppSidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        activeLevel={activeLevel}
+        onSelectLevel={(level) => setActiveLevel(level)}
+        activeMode={hsk4Mode}
+        isDrillingWord={drillWord !== null}
+        onOpenMode={openMode}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode((d) => !d)}
+        userEmail={user?.email ?? undefined}
+        onSignIn={() => setIsAuthModalOpen(true)}
+        onSignOut={() => void signOut()}
+        counts={{
+          sentenceSets: hsk4SentenceSets.length,
+          completedSentenceSets: completedSentenceSetNumbers.size,
+          vocabSets: hsk4Sets.length,
+          completedVocabSets: completedSetNumbers.size,
+          stories: HSK4_STORIES.length,
+          completedStories: completedStoryIds.size,
+          writingPrompts: HSK4_WRITING_PROMPTS.length,
+          completedWritingPrompts: completedWritingIds.size,
+          oralQuestions: HSK4_ORAL_QUESTIONS.length,
+          completedOralQuestions: completedOralQuestionIds.size,
+        }}
+      />
 
-          {activeLevel === 'hsk4' && (
-            <div
-              style={{
-                display: 'inline-flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '4px',
-                padding: '3px',
-                borderRadius: '10px',
-                background: 'var(--surface-muted)',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setDrillWord(null);
-                  setHsk4Mode('sentences');
-                  setSelectedSetNumber(null);
-                  setSelectedSentenceSetNumber(null);
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'sentences' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'sentences' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'sentences' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Sentences ({hsk4SentenceSets.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('vocab-sets');
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'vocab-sets' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'vocab-sets' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'vocab-sets' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Vocab Sets ({hsk4Sets.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('stories');
-                  setSelectedStoryId(null);
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'stories' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'stories' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'stories' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Story ({HSK4_STORIES.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('writing');
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'writing' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'writing' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'writing' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Writing ({HSK4_WRITING_PROMPTS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('tones');
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'tones' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'tones' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'tones' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Tones
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('speaking');
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'speaking' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'speaking' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'speaking' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Speak
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('oral-qa');
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'oral-qa' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'oral-qa' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'oral-qa' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Oral Q&amp;A ({HSK4_ORAL_QUESTIONS.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  stopMandarinSpeech();
-                  setIsSpeaking(false);
-                  setDrillWord(null);
-                  setHsk4Mode('char-pad');
-                }}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '7px',
-                  border: 'none',
-                  background: hsk4Mode === 'char-pad' && !drillWord ? 'var(--surface)' : 'transparent',
-                  color: hsk4Mode === 'char-pad' && !drillWord ? 'var(--text)' : 'var(--text-muted)',
-                  fontWeight: 600,
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  boxShadow: hsk4Mode === 'char-pad' && !drillWord ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                }}
-              >
-                Hanzi Pad
-              </button>
-            </div>
-          )}
-        </nav>
-
-        <div className="app-controls">
-          {activeLevel === 'hsk4' && hsk4Mode === 'sentences' && (
-            <>
+      <div className={`app-main-col${isVocabOpen ? ' drawer-open' : ''}`}>
+        {/* Slim Sticky Top Bar */}
+        <header className="app-topbar">
+          <div className="topbar-left">
             <button
               type="button"
-              onClick={() => setShowPinyin((v) => !v)}
-              style={pillStyle(showPinyin)}
+              className="topbar-menu-btn"
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open navigation menu"
             >
-              Pinyin
+              <Menu size={20} />
             </button>
-            <button
-              type="button"
-              onClick={() => setShowEnglish((v) => !v)}
-              style={pillStyle(showEnglish)}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsPausedManually(false);
-                setAutoPlay((v) => !v);
-              }}
-              style={pillStyle(autoPlay)}
-              title="Automatically keep playing voice until you finish typing"
-            >
-              <Repeat size={14} />
-              Auto-loop
-            </button>
-            <button
-              type="button"
-              onClick={() => setHideSentence((v) => !v)}
-              style={pillStyle(hideSentence)}
-              title="Dictation mode: hide Chinese characters"
-            >
-              {hideSentence ? <EyeOff size={14} /> : <Eye size={14} />}
-              {hideSentence ? 'Hidden' : 'Dictation'}
-            </button>
+            <h1 className="topbar-title">{pageTitle}</h1>
+          </div>
 
-            <select
-              aria-label="Speech speed"
-              value={speechRate}
-              onChange={(e) => setSpeechRate(Number(e.target.value))}
-              style={selectStyle}
-              title="Speech speed (1.0x is normal tone & pace)"
-            >
-              <option value={1.0}>1.0x Normal</option>
-              <option value={0.85}>0.85x Clear</option>
-              <option value={0.7}>0.7x Slow</option>
-            </select>
-
-            {voices.length > 0 && (
-              <select
-                aria-label="Mandarin voice"
-                value={selectedVoiceURI}
-                onChange={(e) => setSelectedVoiceURI(e.target.value)}
-                style={{ ...selectStyle, maxWidth: '175px' }}
-                title="Select Mandarin Chinese voice"
-              >
-                {voices.map((v) => (
-                  <option key={v.voice.voiceURI} value={v.voice.voiceURI}>
-                    {v.isNatural ? '★ ' : ''}
-                    {v.voice.name.replace('Microsoft ', '').replace(' Online (Natural)', '')}
-                  </option>
-                ))}
-              </select>
+          <div className="topbar-right" ref={audioMenuRef}>
+            {showAudioSettings && (
+              <>
+                <button
+                  type="button"
+                  className={`topbar-btn${isAudioMenuOpen ? ' active' : ''}`}
+                  onClick={() => setIsAudioMenuOpen((v) => !v)}
+                  aria-expanded={isAudioMenuOpen}
+                  aria-label="Audio settings"
+                >
+                  <SlidersHorizontal size={15} />
+                  <span className="topbar-btn-label">Audio</span>
+                </button>
+                {isAudioMenuOpen && (
+                  <div className="audio-popover">
+                    <label className="audio-popover-label">
+                      <span>Speech speed</span>
+                      <select
+                        value={speechRate}
+                        onChange={(e) => setSpeechRate(Number(e.target.value))}
+                      >
+                        <option value={1.0}>1.0x Normal</option>
+                        <option value={0.85}>0.85x Clear</option>
+                        <option value={0.7}>0.7x Slow</option>
+                      </select>
+                    </label>
+                    {voices.length > 0 && (
+                      <label className="audio-popover-label">
+                        <span>Mandarin voice</span>
+                        <select
+                          value={selectedVoiceURI}
+                          onChange={(e) => setSelectedVoiceURI(e.target.value)}
+                        >
+                          {voices.map((v) => (
+                            <option key={v.voice.voiceURI} value={v.voice.voiceURI}>
+                              {v.isNatural ? '★ ' : ''}
+                              {v.voice.name.replace('Microsoft ', '').replace(' Online (Natural)', '')}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                )}
+              </>
             )}
 
-            </>
-          )}
-
-          {activeLevel === 'hsk4' &&
-            (hsk4Mode === 'speaking' || hsk4Mode === 'oral-qa' || hsk4Mode === 'char-pad') &&
-            !drillWord && (
-            <>
-              <select
-                aria-label="Speech speed"
-                value={speechRate}
-                onChange={(e) => setSpeechRate(Number(e.target.value))}
-                style={selectStyle}
-                title="Speech speed (1.0x is normal tone & pace)"
+            {activeLevel === 'hsk4' && (
+              <button
+                type="button"
+                className={`topbar-btn${isVocabOpen ? ' active' : ''}`}
+                onClick={() => setIsVocabOpen((v) => !v)}
               >
-                <option value={1.0}>1.0x Normal</option>
-                <option value={0.85}>0.85x Clear</option>
-                <option value={0.7}>0.7x Slow</option>
-              </select>
+                <BookOpen size={15} />
+                <span className="topbar-btn-label">
+                  {activeSet
+                    ? `Set ${activeSet.setNumber} (${activeSet.words.length})`
+                    : `Words (${hsk4Vocab.length})`}
+                </span>
+              </button>
+            )}
+            {!user && (
+              <button
+                type="button"
+                className="topbar-btn"
+                onClick={() => setIsAuthModalOpen(true)}
+                style={{
+                  background: 'var(--accent)',
+                  borderColor: 'var(--accent)',
+                  color: '#fff',
+                }}
+              >
+                <LogIn size={15} />
+                <span className="topbar-btn-label">Sign in</span>
+              </button>
+            )}
+          </div>
+        </header>
 
-              {voices.length > 0 && (
-                <select
-                  aria-label="Mandarin voice"
-                  value={selectedVoiceURI}
-                  onChange={(e) => setSelectedVoiceURI(e.target.value)}
-                  style={{ ...selectStyle, maxWidth: '175px' }}
-                  title="Select Mandarin Chinese voice"
-                >
-                  {voices.map((v) => (
-                    <option key={v.voice.voiceURI} value={v.voice.voiceURI}>
-                      {v.isNatural ? '★ ' : ''}
-                      {v.voice.name.replace('Microsoft ', '').replace(' Online (Natural)', '')}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </>
-          )}
-
-          {activeLevel === 'hsk4' && (
-            <button
-              type="button"
-              onClick={() => setIsVocabOpen((v) => !v)}
-              style={{
-                ...pillStyle(isVocabOpen),
-                background: isVocabOpen ? 'var(--accent-soft)' : 'var(--surface)',
-                borderColor: isVocabOpen ? 'var(--accent)' : 'var(--border-strong)',
-                color: isVocabOpen ? 'var(--accent)' : 'var(--text)',
-              }}
-            >
-              <BookOpen size={14} />
-              {activeSet
-                ? `Set ${activeSet.setNumber} Words (${activeSet.words.length})`
-                : `All ${hsk4Vocab.length} Words`}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setDarkMode((d) => !d)}
-            title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            style={{
-              ...pillStyle(false),
-              background: 'var(--surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text)',
-              padding: '6px 10px',
-            }}
-          >
-            {darkMode ? <Sun size={15} /> : <Moon size={15} />}
-            {darkMode ? 'Light' : 'Dark'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            title={user?.email ? `Signed in as ${user.email}` : 'Sign out'}
-            style={{
-              ...pillStyle(false),
-              background: 'var(--surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text)',
-              padding: '6px 10px',
-            }}
-          >
-            <LogOut size={14} /> Sign out
-          </button>
-        </div>
-      </header>
-
+        <div className="app-content">
       {/* Main Stage */}
       {activeLevel === 'hsk5' ? (
         <main
@@ -1150,7 +944,7 @@ export function App() {
             </button>
           </div>
         </main>
-      ) : drillWord !== null ? (
+      ) : drillWord !== null && hsk4Mode !== 'home' ? (
         <WordDrillPractice
           word={drillWord}
           isWordCompleted={completedWordIds.has(drillWord.id)}
@@ -1165,7 +959,27 @@ export function App() {
             const nextWord = hsk4Vocab[(idx + 1) % hsk4Vocab.length];
             setDrillWord(nextWord);
           }}
-          onExitDrill={() => setDrillWord(null)}
+          onExitDrill={goHome}
+        />
+      ) : hsk4Mode === 'home' ? (
+        <HomePage
+          onOpen={openMode}
+          counts={{
+            sentenceSets: hsk4SentenceSets.length,
+            completedSentenceSets: completedSentenceSetNumbers.size,
+            vocabSets: hsk4Sets.length,
+            completedVocabSets: completedSetNumbers.size,
+            stories: HSK4_STORIES.length,
+            completedStories: completedStoryIds.size,
+            writingPrompts: HSK4_WRITING_PROMPTS.length,
+            completedWritingPrompts: completedWritingIds.size,
+            oralQuestions: HSK4_ORAL_QUESTIONS.length,
+            completedOralQuestions: completedOralQuestionIds.size,
+            vocabWords: hsk4Vocab.length,
+            completedVocabWords: completedWordIds.size,
+            completedSpokenWords: completedSpokenWordIds.size,
+            completedDrawnWords: completedDrawnWordIds.size,
+          }}
         />
       ) : hsk4Mode === 'tones' ? (
         <TonePronunciationPractice selectedVoiceURI={selectedVoiceURI} />
@@ -1183,8 +997,12 @@ export function App() {
           selectedVoiceURI={selectedVoiceURI}
           speechRate={speechRate}
         />
-      ) : hsk4Mode === 'char-pad' ? (
+      ) : hsk4Mode === 'char-pad' || hsk4Mode === 'test-writing' ? (
         <CharWritingPractice
+          mode={hsk4Mode === 'test-writing' ? 'test' : 'practice'}
+          onModeChange={(nextMode) =>
+            setHsk4Mode(nextMode === 'test' ? 'test-writing' : 'char-pad')
+          }
           selectedVoiceURI={selectedVoiceURI}
           speechRate={speechRate}
           completedWordIds={completedDrawnWordIds}
@@ -1350,7 +1168,7 @@ export function App() {
             </div>
           </div>
 
-          {/* Center: Chinese Sentence + Speaker Icon (Exact match to wireframe!) */}
+          {/* Center: Chinese Sentence + Speaker Icon */}
           <section
             style={{
               flex: 1,
@@ -1363,6 +1181,44 @@ export function App() {
               padding: '16px 0',
             }}
           >
+            {/* Quiet Inline Study Toggles */}
+            <div className="study-bar">
+              <button
+                type="button"
+                onClick={() => setShowPinyin((v) => !v)}
+                style={pillStyle(showPinyin)}
+              >
+                Pinyin
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEnglish((v) => !v)}
+                style={pillStyle(showEnglish)}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPausedManually(false);
+                  setAutoPlay((v) => !v);
+                }}
+                style={pillStyle(autoPlay)}
+                title="Automatically keep playing voice until you finish typing"
+              >
+                <Repeat size={13} />
+                Auto-loop
+              </button>
+              <button
+                type="button"
+                onClick={() => setHideSentence((v) => !v)}
+                style={pillStyle(hideSentence)}
+                title="Dictation mode: hide Chinese characters"
+              >
+                {hideSentence ? <EyeOff size={13} /> : <Eye size={13} />}
+                {hideSentence ? 'Hidden' : 'Dictation'}
+              </button>
+            </div>
             {/* Target HSK 4 Word Pill */}
             <div
               style={{
@@ -1520,6 +1376,9 @@ export function App() {
         </main>
       )}
 
+        </div>
+      </div>
+
       <VocabDrawer
         isOpen={isVocabOpen}
         onClose={() => setIsVocabOpen(false)}
@@ -1541,6 +1400,10 @@ export function App() {
           handlePracticeVocabWord(word);
         }}
       />
+
+      {isAuthModalOpen && !user && (
+        <AuthScreen onClose={() => setIsAuthModalOpen(false)} />
+      )}
     </div>
   );
 }
@@ -1560,17 +1423,6 @@ function pillStyle(active: boolean): React.CSSProperties {
     cursor: 'pointer',
   };
 }
-
-const selectStyle: React.CSSProperties = {
-  padding: '6px 10px',
-  borderRadius: '8px',
-  border: '1px solid var(--border)',
-  background: 'var(--surface)',
-  color: 'var(--text)',
-  fontSize: '0.8rem',
-  fontWeight: 500,
-  cursor: 'pointer',
-};
 
 const navBtnStyle: React.CSSProperties = {
   display: 'inline-flex',

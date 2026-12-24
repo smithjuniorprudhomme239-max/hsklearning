@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ProgressProvider, useProgress } from './context/ProgressContext';
-import { AuthScreen } from './components/AuthScreen';
 import './index.css';
 
 function Root() {
@@ -18,7 +17,7 @@ function Root() {
     );
   }
 
-  return user ? <App /> : <AuthScreen />;
+  return <App />;
 }
 
 createRoot(document.getElementById('root')!).render(

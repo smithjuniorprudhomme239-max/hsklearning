@@ -1,5 +1,17 @@
 export type HskLevel = 'hsk4' | 'hsk5';
 
+export type Hsk4Mode =
+  | 'home'
+  | 'sentences'
+  | 'vocab-sets'
+  | 'stories'
+  | 'writing'
+  | 'tones'
+  | 'speaking'
+  | 'oral-qa'
+  | 'char-pad'
+  | 'test-writing';
+
 export interface HskVocabWord {
   id: number;
   simplified: string;

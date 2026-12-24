@@ -314,3 +314,61 @@ ${trimmedEnglish}`;
     throw err;
   }
 }
+
+export interface GeneratedWordSentence {
+  zh: string;
+  pinyin: string;
+  en: string;
+}
+
+export async function generateWordSentencesBatch(
+  apiKey: string,
+  word: string,
+  pinyin: string,
+  meaning: string,
+  count: number,
+  existingSentences: string[],
+  batchIndex: number
+): Promise<GeneratedWordSentence[]> {
+  const safeCount = Math.max(1, Math.min(25, Math.round(count)));
+  const avoidSnippet =
+    existingSentences.length > 0
+      ? `\nAvoid duplicating these existing sentences:\n${existingSentences
+          .slice(-15)
+          .map((s) => `- ${s}`)
+          .join('\n')}`
+      : '';
+
+  const systemPrompt = `You are a Mandarin Chinese curriculum writer creating natural example sentences for an HSK Level 4 learner.
+Generate EXACTLY ${safeCount} distinct, natural, everyday Simplified Chinese sentences that each contain the target word "${word}".
+Vary the contexts widely (daily life, work, travel, school, family, friends, health, shopping, feelings, opinions, past/future/questions/negatives).
+Keep sentences clear and around HSK 3–4 level so they are easy to read aloud and shadow.
+
+Return ONLY a valid JSON object (no markdown fences) with this exact schema:
+{
+  "sentences": [
+    {
+      "zh": "<Simplified Chinese sentence containing ${word}>",
+      "pinyin": "<full tone-marked pinyin>",
+      "en": "<natural English translation>"
+    }
+  ]
+}`;
+
+  const userMessage = `Target word: ${word} (${pinyin}) — ${meaning}
+Batch: ${batchIndex + 1} (generate ${safeCount} new, varied sentences).${avoidSnippet}`;
+
+  const content = await callDeepSeekJson(apiKey, systemPrompt, userMessage, 0.7);
+  const parsed = JSON.parse(content) as { sentences?: GeneratedWordSentence[] };
+  if (!Array.isArray(parsed.sentences)) {
+    throw new Error('DeepSeek did not return a sentences list. Please try again.');
+  }
+
+  return parsed.sentences
+    .map((item) => ({
+      zh: typeof item.zh === 'string' ? item.zh.trim() : '',
+      pinyin: typeof item.pinyin === 'string' ? item.pinyin.trim() : '',
+      en: typeof item.en === 'string' ? item.en.trim() : '',
+    }))
+    .filter((item) => item.zh.length > 0);
+}

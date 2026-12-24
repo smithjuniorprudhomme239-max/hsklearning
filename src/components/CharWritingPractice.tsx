@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Circle,
   Eye,
   EyeOff,
   Grid,
@@ -19,6 +21,7 @@ import { HskVocabWord } from '../types/hsk';
 import { chunkVocabIntoSets } from '../utils/vocabMatching';
 import { speakMandarin, stopMandarinSpeech } from '../utils/speech';
 import { SpeakerButton } from './SpeakerButton';
+import { WordSentencesPanel } from './WordSentencesPanel';
 import {
   drawCenteredHanzi,
   evaluateHanziDrawing,
@@ -41,6 +44,8 @@ const PEN_WIDTH_BASE: Record<PenSize, number> = {
   thick: 17,
 };
 
+const TEN_TIMES_TARGET = 10;
+
 const INK_COLORS: Array<{ id: InkColorId; label: string; hex: string; darkHex: string }> = [
   { id: 'ink', label: 'Ink', hex: '#1c1b18', darkHex: '#f2f2f4' },
   { id: 'red', label: 'Red', hex: '#c83e37', darkHex: '#ef645d' },
@@ -53,6 +58,8 @@ function extractChineseChars(word: string): string[] {
 }
 
 interface CharWritingPracticeProps {
+  mode?: 'practice' | 'test';
+  onModeChange?: (mode: 'practice' | 'test') => void;
   selectedVoiceURI: string;
   speechRate: number;
   completedWordIds: Set<number>;
@@ -62,6 +69,8 @@ interface CharWritingPracticeProps {
 }
 
 export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
+  mode = 'practice',
+  onModeChange,
   selectedVoiceURI,
   speechRate,
   completedWordIds,
@@ -69,6 +78,8 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   onToggleWordComplete,
   darkMode,
 }) => {
+  const isTestMode = mode === 'test';
+  const [selectedSetView, setSelectedSetView] = useState<number | null>(null);
   const [deckId, setDeckId] = useState<DeckId>('set-1');
   const [deckWords, setDeckWords] = useState<HskVocabWord[]>(
     () => hsk4Sets[0]?.words ?? hsk4Vocab
@@ -78,13 +89,17 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
 
   // Display & pad options
   const [showPinyin, setShowPinyin] = useState(true);
+  const [showTestPinyinHint, setShowTestPinyinHint] = useState(false);
   const [showEnglish, setShowEnglish] = useState(true);
   const [showGuide, setShowGuide] = useState(true);
+  const [revealedInTest, setRevealedInTest] = useState(false);
   const [isPeeking, setIsPeeking] = useState(false);
   const [autoLoop, setAutoLoop] = useState(true);
   const [isPausedManually, setIsPausedManually] = useState(false);
   const [loopTick, setLoopTick] = useState(0);
   const [autoNext, setAutoNext] = useState(true);
+  const [tenTimesMode, setTenTimesMode] = useState(false);
+  const [repCount, setRepCount] = useState(0);
   const [penOnlyMode, setPenOnlyMode] = useState(false);
   const [gridStyle, setGridStyle] = useState<GridStyle>('mi');
   const [penSize, setPenSize] = useState<PenSize>('medium');
@@ -95,7 +110,12 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   const [passedCharsForWord, setPassedCharsForWord] = useState<Record<number, boolean>>({});
   const [charSnapshots, setCharSnapshots] = useState<Record<number, string>>({});
   const [checkResult, setCheckResult] = useState<HanziCheckResult | null>(null);
+  const [testCorrectCount, setTestCorrectCount] = useState(0);
+  const [testAttemptCount, setTestAttemptCount] = useState(0);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isReadingSentence, setIsReadingSentence] = useState(false);
+  const isReadingSentenceRef = useRef(false);
+  isReadingSentenceRef.current = isReadingSentence;
   const [padCssSize, setPadCssSize] = useState(360);
 
   const padContainerRef = useRef<HTMLDivElement | null>(null);
@@ -107,8 +127,12 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
   const strokesRef = useRef<HanziStroke[]>([]);
   const autoAdvanceTimerRef = useRef<number | null>(null);
   const replayTimerRef = useRef<number | null>(null);
+  const tenTimesModeRef = useRef(tenTimesMode);
+  const repCountRef = useRef(repCount);
 
   strokesRef.current = strokes;
+  tenTimesModeRef.current = tenTimesMode;
+  repCountRef.current = repCount;
 
   const currentWord = deckWords[wordIndex] ?? deckWords[0];
   const wordChars = useMemo(
@@ -164,6 +188,8 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     return () => window.removeEventListener('resize', updateSize);
   }, []);
 
+  const isCharVisibleInPad = !isTestMode || Boolean(passedCharsForWord[charIndex]) || revealedInTest;
+
   // Draw the ghost trace guide onto the guide canvas whenever char/guide/theme/size changes
   useEffect(() => {
     const canvas = guideCanvasRef.current;
@@ -177,11 +203,25 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, padCssSize, padCssSize);
 
-    if ((showGuide || isPeeking) && activeChar) {
+    const shouldShowGuide = isTestMode
+      ? revealedInTest || Boolean(passedCharsForWord[charIndex])
+      : showGuide || isPeeking;
+
+    if (shouldShowGuide && activeChar) {
       const guideColor = darkMode ? 'rgba(242, 242, 244, 0.16)' : 'rgba(28, 27, 24, 0.14)';
       drawCenteredHanzi(ctx, activeChar, padCssSize, guideColor);
     }
-  }, [activeChar, darkMode, isPeeking, padCssSize, showGuide]);
+  }, [
+    activeChar,
+    charIndex,
+    darkMode,
+    isPeeking,
+    isTestMode,
+    padCssSize,
+    passedCharsForWord,
+    revealedInTest,
+    showGuide,
+  ]);
 
   const drawSingleStroke = useCallback(
     (ctx: CanvasRenderingContext2D, stroke: HanziStroke, size: number) => {
@@ -352,6 +392,23 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     setCheckResult(null);
   };
 
+  // Reset transient pad state when switching between Practice and Test Writing
+  useEffect(() => {
+    clearAutoAdvanceTimer();
+    activePointerIdRef.current = null;
+    activeStrokeRef.current = [];
+    setCharIndex(0);
+    setStrokes([]);
+    setPassedCharsForWord({});
+    setCharSnapshots({});
+    setCheckResult(null);
+    setRevealedInTest(false);
+    setShowTestPinyinHint(false);
+    setIsPausedManually(false);
+    repCountRef.current = 0;
+    setRepCount(0);
+  }, [mode, clearAutoAdvanceTimer]);
+
   const switchToCharacter = useCallback(
     (nextCharIdx: number) => {
       clearAutoAdvanceTimer();
@@ -378,10 +435,35 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
       setPassedCharsForWord({});
       setCharSnapshots({});
       setCheckResult(null);
+      setRevealedInTest(false);
       setIsPausedManually(false);
+      repCountRef.current = 0;
+      setRepCount(0);
     },
     [clearAutoAdvanceTimer, deckWords.length]
   );
+
+  const handleToggleTenTimes = () => {
+    clearAutoAdvanceTimer();
+    const next = !tenTimesModeRef.current;
+    tenTimesModeRef.current = next;
+    setTenTimesMode(next);
+    repCountRef.current = 0;
+    setRepCount(0);
+    setCheckResult(null);
+  };
+
+  const handleStartNextRep = useCallback(() => {
+    clearAutoAdvanceTimer();
+    activePointerIdRef.current = null;
+    activeStrokeRef.current = [];
+    setCharIndex(0);
+    setStrokes([]);
+    setPassedCharsForWord({});
+    setCharSnapshots({});
+    setCheckResult(null);
+    setRevealedInTest(false);
+  }, [clearAutoAdvanceTimer]);
 
   const handleDeckChange = (nextDeckId: DeckId) => {
     clearAutoAdvanceTimer();
@@ -395,7 +477,10 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     setPassedCharsForWord({});
     setCharSnapshots({});
     setCheckResult(null);
+    setRevealedInTest(false);
     setIsPausedManually(false);
+    repCountRef.current = 0;
+    setRepCount(0);
 
     if (nextDeckId === 'all') {
       setDeckWords(hsk4Vocab);
@@ -419,17 +504,32 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     setPassedCharsForWord({});
     setCharSnapshots({});
     setCheckResult(null);
+    setRevealedInTest(false);
     setIsPausedManually(false);
+    repCountRef.current = 0;
+    setRepCount(0);
   };
 
   const allWordCharsPassed = wordChars.every((_, idx) => passedCharsForWord[idx]);
+
+  const handleSentenceReadingChange = useCallback((isReading: boolean) => {
+    isReadingSentenceRef.current = isReading;
+    setIsReadingSentence(isReading);
+  }, []);
 
   // Continuously read the current word aloud while the user is writing it
   useEffect(() => {
     clearReplayTimer();
 
-    if (!currentWord || !autoLoop || isPausedManually || allWordCharsPassed) {
-      if (allWordCharsPassed) {
+    if (
+      selectedSetView === null ||
+      isReadingSentence ||
+      !currentWord ||
+      !autoLoop ||
+      isPausedManually ||
+      allWordCharsPassed
+    ) {
+      if (allWordCharsPassed || selectedSetView === null) {
         stopMandarinSpeech();
         setIsSpeaking(false);
       }
@@ -481,10 +581,15 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
       window.clearTimeout(startTimer);
       if (safetyTimer !== null) window.clearTimeout(safetyTimer);
       clearReplayTimer();
-      stopMandarinSpeech();
+      // Do not cancel speech if the user just clicked a sentence to read aloud
+      if (!isReadingSentenceRef.current) {
+        stopMandarinSpeech();
+      }
       setIsSpeaking(false);
     };
   }, [
+    selectedSetView,
+    isReadingSentence,
     autoLoop,
     isPausedManually,
     allWordCharsPassed,
@@ -523,10 +628,18 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     if (!currentWord || !activeChar) return;
     clearAutoAdvanceTimer();
 
-    const result = evaluateHanziDrawing(activeChar, strokes);
+    const result = evaluateHanziDrawing(activeChar, strokes, { strict: isTestMode });
     setCheckResult(result);
 
+    if (isTestMode && strokes.length > 0) {
+      setTestAttemptCount((n) => n + 1);
+    }
+
     if (!result.passed) return;
+
+    if (isTestMode && !passedCharsForWord[charIndex] && !revealedInTest) {
+      setTestCorrectCount((n) => n + 1);
+    }
 
     // Save crisp thumbnail of the user's written character
     const canvas = inkCanvasRef.current;
@@ -544,11 +657,23 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
 
     const allCharsDone = wordChars.every((_, idx) => updatedPassedMap[idx]);
     if (allCharsDone) {
+      const targetReps = tenTimesModeRef.current ? TEN_TIMES_TARGET : 1;
+      const nextRep = repCountRef.current + 1;
+      repCountRef.current = nextRep;
+      setRepCount(nextRep);
+
+      if (nextRep < targetReps) {
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          handleStartNextRep();
+        }, 900);
+        return;
+      }
+
       onMarkWordComplete(currentWord.id);
       if (autoNext) {
         autoAdvanceTimerRef.current = window.setTimeout(() => {
           goToWord(wordIndex + 1);
-        }, 1200);
+        }, isTestMode ? 1400 : 1200);
       }
     } else if (autoNext) {
       const nextPendingIdx = wordChars.findIndex((_, idx) => !updatedPassedMap[idx]);
@@ -560,13 +685,97 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
     }
   };
 
+  if (selectedSetView === null) {
+    const completedSetsCount = hsk4Sets.filter((s) =>
+      s.words.every((w) => completedWordIds.has(w.id))
+    ).length;
+    const pct = hsk4Sets.length > 0 ? Math.round((completedSetsCount / hsk4Sets.length) * 100) : 0;
+
+    return (
+      <main className="collection-page">
+        <div className="collection-header">
+          <div>
+            <h1>{isTestMode ? 'Test Writing Sets' : 'Hanzi Pad Sets'}</h1>
+            <p>
+              20 words per set · Practice drawing characters and reading up to 100 sentences per word.
+            </p>
+          </div>
+          <div className="collection-stat">
+            <strong>{completedSetsCount}</strong> / {hsk4Sets.length} sets ·{' '}
+            <strong>{completedWordIds.size}</strong> / {hsk4Vocab.length} words
+          </div>
+        </div>
+
+        <div className="progress-track">
+          <div className="progress-fill" style={{ width: `${pct}%`, background: 'var(--correct)' }} />
+        </div>
+
+        <div className="clean-list">
+          {hsk4Sets.map((s) => {
+            const doneInSet = s.words.filter((w) => completedWordIds.has(w.id)).length;
+            const isSetDone = doneInSet === s.words.length;
+            const preview = s.words
+              .slice(0, 6)
+              .map((w) => w.simplified)
+              .join(' · ');
+
+            return (
+              <div
+                key={s.setNumber}
+                className={`clean-list-row${isSetDone ? ' done' : ''}`}
+                onClick={() => {
+                  handleDeckChange(`set-${s.setNumber}`);
+                  setSelectedSetView(s.setNumber);
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleDeckChange(`set-${s.setNumber}`);
+                    setSelectedSetView(s.setNumber);
+                  }
+                }}
+              >
+                <span className={`clean-row-check${isSetDone ? ' done' : ''}`} aria-hidden="true">
+                  {isSetDone ? <CheckCircle2 size={20} /> : <Circle size={20} />}
+                </span>
+
+                <div className="clean-row-main">
+                  <div className="clean-row-title-line">
+                    <span className="clean-row-title">Set {s.setNumber}</span>
+                    <span className="clean-row-sub">
+                      Words {s.startIndex}–{s.endIndex}
+                    </span>
+                    <span
+                      className="clean-row-sub"
+                      style={{
+                        color: doneInSet > 0 ? 'var(--correct)' : 'var(--text-muted)',
+                        fontWeight: 600,
+                      }}
+                    >
+                      · {doneInSet}/{s.words.length} written
+                    </span>
+                  </div>
+                  <span className="clean-row-preview zh">{preview}</span>
+                </div>
+
+                <ChevronRight size={16} color="var(--text-muted)" />
+              </div>
+            );
+          })}
+        </div>
+      </main>
+    );
+  }
+
   if (!currentWord) return null;
 
   const isWordLearned = completedWordIds.has(currentWord.id);
 
   return (
     <main className="practice-main" style={{ gap: '18px', paddingTop: '20px' }}>
-      {/* Top Bar: Deck Selector & Navigation */}
+      {/* Top Bar: Practice/Test Switcher, Deck Selector & Navigation */}
       <div
         style={{
           display: 'flex',
@@ -577,6 +786,67 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={() => {
+              clearReplayTimer();
+              clearAutoAdvanceTimer();
+              stopMandarinSpeech();
+              setIsSpeaking(false);
+              setSelectedSetView(null);
+            }}
+            style={navBtnStyle}
+          >
+            <ArrowLeft size={15} /> All Sets
+          </button>
+
+          <div
+            role="group"
+            aria-label="Hanzi writing mode"
+            style={{
+              display: 'inline-flex',
+              padding: '3px',
+              borderRadius: '9px',
+              background: 'var(--surface-muted)',
+              border: '1px solid var(--border)',
+              gap: '3px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => onModeChange?.('practice')}
+              style={{
+                padding: '5px 11px',
+                borderRadius: '6px',
+                border: 'none',
+                background: !isTestMode ? 'var(--surface)' : 'transparent',
+                color: !isTestMode ? 'var(--text)' : 'var(--text-muted)',
+                fontWeight: 600,
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+                boxShadow: !isTestMode ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+              }}
+            >
+              Practice
+            </button>
+            <button
+              type="button"
+              onClick={() => onModeChange?.('test')}
+              style={{
+                padding: '5px 11px',
+                borderRadius: '6px',
+                border: 'none',
+                background: isTestMode ? 'var(--accent)' : 'transparent',
+                color: isTestMode ? '#fff' : 'var(--text-muted)',
+                fontWeight: 600,
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+              }}
+            >
+              Test Writing
+            </button>
+          </div>
+
           <select
             aria-label="Character practice word deck"
             value={deckId}
@@ -593,26 +863,48 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
 
           <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
             Word <strong style={{ color: 'var(--text)' }}>{wordIndex + 1}</strong> / {deckWords.length} ·{' '}
-            <strong style={{ color: 'var(--correct)' }}>{completedWordIds.size}</strong> written
+            {isTestMode ? (
+              <>
+                <strong style={{ color: 'var(--correct)' }}>{testCorrectCount}</strong>/{testAttemptCount} right
+              </>
+            ) : (
+              <>
+                <strong style={{ color: 'var(--correct)' }}>{completedWordIds.size}</strong> written
+              </>
+            )}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-          <button type="button" onClick={() => setShowPinyin((v) => !v)} style={pillStyle(showPinyin)}>
-            {showPinyin ? <Eye size={14} /> : <EyeOff size={14} />}
-            Pinyin
-          </button>
-          <button type="button" onClick={() => setShowEnglish((v) => !v)} style={pillStyle(showEnglish)}>
-            English
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowGuide((v) => !v)}
-            style={pillStyle(showGuide)}
-            title="Show or hide the ghost character trace guide inside the pad"
-          >
-            Trace Guide
-          </button>
+          {!isTestMode ? (
+            <>
+              <button type="button" onClick={() => setShowPinyin((v) => !v)} style={pillStyle(showPinyin)}>
+                {showPinyin ? <Eye size={14} /> : <EyeOff size={14} />}
+                Pinyin
+              </button>
+              <button type="button" onClick={() => setShowEnglish((v) => !v)} style={pillStyle(showEnglish)}>
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGuide((v) => !v)}
+                style={pillStyle(showGuide)}
+                title="Show or hide the ghost character trace guide inside the pad"
+              >
+                Trace Guide
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowTestPinyinHint((v) => !v)}
+              style={pillStyle(showTestPinyinHint)}
+              title="Toggle pinyin hint during test"
+            >
+              {showTestPinyinHint ? <Eye size={14} /> : <EyeOff size={14} />}
+              Pinyin Hint
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -633,6 +925,18 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           >
             <Check size={14} />
             Auto-next
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleTenTimes}
+            aria-pressed={tenTimesMode}
+            style={{
+              ...pillStyle(tenTimesMode),
+              fontWeight: 700,
+            }}
+            title="Write each word 10 times before moving to the next word"
+          >
+            10x
           </button>
 
           <button type="button" onClick={() => goToWord(wordIndex - 1)} style={navBtnStyle}>
@@ -671,23 +975,57 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            <div className="zh" style={{ fontSize: 'clamp(2.1rem, 4.5vw, 2.8rem)', fontWeight: 700, lineHeight: 1.15 }}>
-              {currentWord.simplified}
-            </div>
+            {!isTestMode || allWordCharsPassed || revealedInTest ? (
+              <div className="zh" style={{ fontSize: 'clamp(2.1rem, 4.5vw, 2.8rem)', fontWeight: 700, lineHeight: 1.15 }}>
+                {currentWord.simplified}
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '12px',
+                  background: 'var(--accent-soft)',
+                  border: '1.5px dashed var(--accent)',
+                  color: 'var(--accent)',
+                  fontWeight: 700,
+                  fontSize: '1.15rem',
+                }}
+                title="Listen to the word and write the matching Chinese characters"
+              >
+                {wordChars.map((ch, idx) => (passedCharsForWord[idx] ? ch : '?')).join(' ')}
+              </div>
+            )}
+
             <SpeakerButton
               isSpeaking={isSpeaking}
               onClick={handleSpeakWord}
               size="md"
               title="Hear word pronunciation"
             />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              {showPinyin && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              {isTestMode && (
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  Listen &amp; write the Chinese ({wordChars.length} {wordChars.length === 1 ? 'character' : 'characters'})
+                </span>
+              )}
+              {(isTestMode
+                ? showTestPinyinHint || allWordCharsPassed || revealedInTest
+                : showPinyin) && (
                 <span style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--accent)' }}>
                   {currentWord.pinyin}
                 </span>
               )}
-              {showEnglish && (
-                <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+              {(isTestMode || showEnglish) && (
+                <span
+                  style={{
+                    fontSize: isTestMode ? '1.02rem' : '0.9rem',
+                    fontWeight: isTestMode ? 600 : 400,
+                    color: isTestMode ? 'var(--text)' : 'var(--text-muted)',
+                  }}
+                >
                   {currentWord.meanings.join('; ')}
                 </span>
               )}
@@ -716,11 +1054,65 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           </button>
         </div>
 
+        {/* 10x Repetition Progress Bar */}
+        {tenTimesMode && (
+          <div
+            aria-label={`10x writing progress: ${repCount} of ${TEN_TIMES_TARGET}`}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '7px 12px',
+              borderRadius: '12px',
+              background: 'var(--surface-muted)',
+              border: '1px solid var(--border)',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              color: 'var(--text-muted)',
+              maxWidth: '100%',
+            }}
+          >
+            <span style={{ color: 'var(--text)' }}>10x Practice</span>
+            <div style={{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px' }}>
+              {Array.from({ length: TEN_TIMES_TARGET }).map((_, i) => {
+                const filled = i < repCount;
+                return (
+                  <span
+                    key={i}
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: '999px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      background: filled ? 'var(--correct)' : 'var(--surface)',
+                      color: filled ? '#fff' : 'var(--text-muted)',
+                      border: `1.5px solid ${filled ? 'var(--correct)' : 'var(--border-strong)'}`,
+                      transition: 'all 0.18s ease',
+                    }}
+                  >
+                    {filled ? <Check size={11} strokeWidth={3} /> : i + 1}
+                  </span>
+                );
+              })}
+            </div>
+            <span style={{ color: repCount > 0 ? 'var(--correct)' : 'var(--text-muted)' }}>
+              {repCount}/{TEN_TIMES_TARGET}
+            </span>
+          </div>
+        )}
+
         {/* Character Tabs for Multi-Character Words */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
           {wordChars.map((ch, idx) => {
             const isActive = idx === charIndex;
             const isCharDone = Boolean(passedCharsForWord[idx]);
+            const showCharGlyph = !isTestMode || isCharDone || revealedInTest;
             const snap = charSnapshots[idx];
             return (
               <button
@@ -748,12 +1140,12 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
                 }}
               >
                 <span className="zh" style={{ fontSize: '1.45rem', fontWeight: 700, lineHeight: 1 }}>
-                  {ch}
+                  {showCharGlyph ? ch : `${idx + 1} ?`}
                 </span>
                 {snap && (
                   <img
                     src={snap}
-                    alt={`Written ${ch}`}
+                    alt={showCharGlyph ? `Written ${ch}` : `Written character ${idx + 1}`}
                     style={{
                       width: 26,
                       height: 26,
@@ -859,7 +1251,7 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
             {gridStyle === 'mi' ? '米 Grid' : gridStyle === 'tian' ? '田 Grid' : 'Plain'}
           </button>
 
-          {!showGuide && (
+          {!isTestMode && !showGuide && (
             <button
               type="button"
               onPointerDown={() => setIsPeeking(true)}
@@ -971,7 +1363,11 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           {/* Interactive Tablet Pen / Touch Ink Canvas */}
           <canvas
             ref={inkCanvasRef}
-            aria-label={`Writing pad for character ${activeChar}`}
+            aria-label={
+              isCharVisibleInPad
+                ? `Writing pad for character ${activeChar}`
+                : `Writing pad for character ${charIndex + 1} of ${wordChars.length}`
+            }
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={finishActiveStroke}
@@ -1001,7 +1397,9 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
                 pointerEvents: 'none',
               }}
             >
-              Write “{activeChar}” here with your tablet pencil
+              {isCharVisibleInPad
+                ? `Write “${activeChar}” here with your tablet pencil`
+                : `Listen & write character ${charIndex + 1} of ${wordChars.length} here`}
             </div>
           )}
         </div>
@@ -1054,8 +1452,23 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
               boxShadow: '0 4px 14px rgba(200, 62, 55, 0.25)',
             }}
           >
-            <Sparkles size={16} /> Check “{activeChar}”
+            <Sparkles size={16} />{' '}
+            {isCharVisibleInPad ? `Check “${activeChar}”` : 'Check Answer'}
           </button>
+
+          {isTestMode && !revealedInTest && !allWordCharsPassed && (
+            <button
+              type="button"
+              onClick={() => setRevealedInTest(true)}
+              style={{
+                ...navBtnStyle,
+                padding: '9px 15px',
+              }}
+              title="Reveal the Chinese characters and trace guide"
+            >
+              <Eye size={15} /> Reveal Answer
+            </button>
+          )}
 
           {wordChars.length > 1 && charIndex < wordChars.length - 1 && (
             <button
@@ -1092,9 +1505,13 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
               <strong style={{ color: checkResult.passed ? 'var(--correct)' : 'var(--wrong)', fontSize: '0.94rem' }}>
                 {checkResult.headline}
               </strong>
-              {allWordCharsPassed && autoNext && (
+              {allWordCharsPassed && (
                 <span style={{ marginLeft: 'auto', fontSize: '0.78rem', color: 'var(--correct)', fontWeight: 600 }}>
-                  Moving to next word…
+                  {tenTimesMode && repCount < TEN_TIMES_TARGET
+                    ? `Round ${repCount}/${TEN_TIMES_TARGET} done — write again…`
+                    : autoNext
+                      ? 'Moving to next word…'
+                      : 'Word complete!'}
                 </span>
               )}
             </div>
@@ -1104,6 +1521,16 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
           </div>
         )}
       </section>
+
+      {/* Up to 100 Sentences for the Current Word + Read Aloud */}
+      <WordSentencesPanel
+        word={currentWord}
+        selectedVoiceURI={selectedVoiceURI}
+        speechRate={speechRate}
+        showPinyin={showPinyin}
+        showEnglish={showEnglish}
+        onReadingStateChange={handleSentenceReadingChange}
+      />
     </main>
   );
 };
