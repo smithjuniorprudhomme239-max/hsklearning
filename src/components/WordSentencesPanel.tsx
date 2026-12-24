@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CheckSquare,
   ChevronDown,
   ChevronUp,
   Play,
@@ -9,6 +10,35 @@ import {
 import { HskVocabWord } from '../types/hsk';
 import { getSentencesForWord } from '../data/wordSentenceBank';
 import { speakMandarin, stopMandarinSpeech } from '../utils/speech';
+
+const COMPLETED_KEY = 'hsk4_completed_word_sentences_v1';
+
+function sentenceKey(zh: string): string {
+  return zh.replace(/\s+/g, '');
+}
+
+function loadDoneKeys(wordId: number): Set<string> {
+  try {
+    const raw = localStorage.getItem(COMPLETED_KEY);
+    if (!raw) return new Set();
+    const saved = JSON.parse(raw) as Record<string, string[]>;
+    const list = saved[String(wordId)];
+    return new Set(Array.isArray(list) ? list.filter((k) => typeof k === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDoneKeys(wordId: number, keys: Set<string>): void {
+  try {
+    const raw = localStorage.getItem(COMPLETED_KEY);
+    const saved = raw ? (JSON.parse(raw) as Record<string, string[]>) : {};
+    saved[String(wordId)] = Array.from(keys);
+    localStorage.setItem(COMPLETED_KEY, JSON.stringify(saved));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface WordSentencesPanelProps {
   word: HskVocabWord;
@@ -30,6 +60,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   const [isExpanded, setIsExpanded] = useState(true);
   const [activeReadIndex, setActiveReadIndex] = useState<number | null>(null);
   const [isReadingAll, setIsReadingAll] = useState(false);
+  const [doneKeys, setDoneKeys] = useState<Set<string>>(() => loadDoneKeys(word.id));
 
   const cancelReadRef = useRef(false);
   const playSessionRef = useRef(0);
@@ -37,6 +68,24 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   const safetyTimerRef = useRef<number | null>(null);
 
   const allSentences = useMemo(() => getSentencesForWord(word), [word]);
+  const studiedCount = useMemo(
+    () => allSentences.filter((s) => doneKeys.has(sentenceKey(s.zh))).length,
+    [allSentences, doneKeys]
+  );
+
+  const toggleSentenceDone = useCallback(
+    (zh: string) => {
+      setDoneKeys((prev) => {
+        const next = new Set(prev);
+        const key = sentenceKey(zh);
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        saveDoneKeys(word.id, next);
+        return next;
+      });
+    },
+    [word.id]
+  );
 
   const clearReadTimers = useCallback(() => {
     if (readTimerRef.current !== null) {
@@ -62,6 +111,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
     stopMandarinSpeech();
     setIsReadingAll(false);
     setActiveReadIndex(null);
+    setDoneKeys(loadDoneKeys(word.id));
   }, [word.id, clearReadTimers]);
 
   useEffect(() => {
@@ -250,7 +300,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
             Sentences for <span className="zh">{word.simplified}</span>
           </span>
           <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-            {allSentences.length}
+            {studiedCount}/{allSentences.length} studied
           </span>
         </button>
 
@@ -283,6 +333,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
         >
           {allSentences.map((s, idx) => {
             const isActive = activeReadIndex === idx;
+            const isDone = doneKeys.has(sentenceKey(s.zh));
             return (
               <div
                 key={`${idx}-${s.zh}`}
@@ -302,12 +353,50 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
                   gap: '12px',
                   padding: '12px 18px',
                   borderBottom: idx < allSentences.length - 1 ? '1px solid var(--border)' : 'none',
-                  background: isActive ? 'var(--accent-soft)' : 'transparent',
+                  background: isActive
+                    ? 'var(--accent-soft)'
+                    : isDone
+                      ? 'var(--correct-bg)'
+                      : 'transparent',
                   cursor: 'pointer',
                   transition: 'background 0.14s ease',
                 }}
               >
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSentenceDone(s.zh);
+                  }}
+                  title={isDone ? 'Marked studied (click to unmark)' : 'Mark sentence as studied'}
+                  aria-label={isDone ? `Unmark sentence ${idx + 1}` : `Mark sentence ${idx + 1} studied`}
+                  aria-pressed={isDone}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    padding: '2px',
+                    cursor: 'pointer',
+                    color: isDone ? 'var(--correct)' : 'var(--border-strong)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    marginTop: '2px',
+                  }}
+                >
+                  {isDone ? <CheckSquare size={18} /> : <Square size={18} />}
+                </button>
+
+                <div
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '3px',
+                    opacity: isDone ? 0.78 : 1,
+                  }}
+                >
                   <div
                     className="zh"
                     style={{ fontSize: '1.05rem', lineHeight: 1.5, color: 'var(--text)' }}

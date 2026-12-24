@@ -11,6 +11,7 @@ const KEYS = {
   completedOralQuestions: 'hsk4_completed_oral_v1',
   completedDrawnWords: 'hsk4_completed_drawn_words_v1',
   completedWriting: 'hsk4_completed_writing_v1',
+  completedWordSentences: 'hsk4_completed_word_sentences_v1',
   theme: 'hsk4_theme_v1',
   session: 'hsk4_session_v1',
   wordReps: 'hsk4_word_reps_v1',
@@ -26,6 +27,7 @@ interface ProgressData {
   completedOralQuestions?: number[];
   completedDrawnWords?: number[];
   completedWriting: number[];
+  completedWordSentences?: Record<string, string[]>;
   theme: string;
   session: unknown;
   wordReps: Record<string, number>;
@@ -76,6 +78,7 @@ function readLocalProgress(): ProgressData {
     completedOralQuestions: readNumbers(KEYS.completedOralQuestions),
     completedDrawnWords: readNumbers(KEYS.completedDrawnWords),
     completedWriting: readNumbers(KEYS.completedWriting),
+    completedWordSentences: readObject<Record<string, string[]>>(KEYS.completedWordSentences, {}),
     theme,
     session,
     wordReps: readObject<Record<string, number>>(KEYS.wordReps, {}),
@@ -105,6 +108,10 @@ function writeLocalProgress(data: ProgressData): void {
       JSON.stringify(data.completedDrawnWords ?? [])
     );
     localStorage.setItem(KEYS.completedWriting, JSON.stringify(data.completedWriting ?? []));
+    localStorage.setItem(
+      KEYS.completedWordSentences,
+      JSON.stringify(data.completedWordSentences ?? {})
+    );
     localStorage.setItem(KEYS.theme, data.theme ?? 'light');
     localStorage.setItem(KEYS.session, JSON.stringify(data.session ?? null));
     localStorage.setItem(KEYS.wordReps, JSON.stringify(data.wordReps ?? {}));
