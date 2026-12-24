@@ -3,6 +3,8 @@ import {
   CheckSquare,
   ChevronDown,
   ChevronUp,
+  Maximize2,
+  Minimize2,
   Play,
   Square,
   Volume2,
@@ -58,6 +60,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   onReadingStateChange,
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeReadIndex, setActiveReadIndex] = useState<number | null>(null);
   const [isReadingAll, setIsReadingAll] = useState(false);
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => loadDoneKeys(word.id));
@@ -102,6 +105,21 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   useEffect(() => {
     onReadingStateChange?.(activeReadIndex !== null || isReadingAll);
   }, [activeReadIndex, isReadingAll, onReadingStateChange]);
+
+  // Lock background scroll and allow Escape to exit full-screen mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFullscreen]);
 
   // Reset reader when word changes
   useEffect(() => {
@@ -257,15 +275,33 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
     ));
   };
 
+  const showList = isExpanded || isFullscreen;
+
   return (
     <section
-      style={{
-        width: '100%',
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden',
-      }}
+      style={
+        isFullscreen
+          ? {
+              position: 'fixed',
+              inset: 0,
+              zIndex: 1000,
+              width: '100vw',
+              height: '100dvh',
+              background: 'var(--surface)',
+              border: 'none',
+              borderRadius: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }
+          : {
+              width: '100%',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-lg)',
+              overflow: 'hidden',
+            }
+      }
     >
       {/* Header Row */}
       <div
@@ -276,17 +312,20 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
           justifyContent: 'space-between',
           gap: '10px',
           padding: '14px 18px',
-          borderBottom: isExpanded ? '1px solid var(--border)' : 'none',
+          borderBottom: showList ? '1px solid var(--border)' : 'none',
+          flexShrink: 0,
         }}
       >
         <button
           type="button"
-          onClick={() => setIsExpanded((v) => !v)}
+          onClick={() => {
+            if (!isFullscreen) setIsExpanded((v) => !v);
+          }}
           style={{
             border: 'none',
             background: 'transparent',
             padding: 0,
-            cursor: 'pointer',
+            cursor: isFullscreen ? 'default' : 'pointer',
             color: 'var(--text)',
             display: 'inline-flex',
             alignItems: 'center',
@@ -295,7 +334,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
             fontSize: '0.94rem',
           }}
         >
-          {isExpanded ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+          {!isFullscreen && (showList ? <ChevronUp size={17} /> : <ChevronDown size={17} />)}
           <span>
             Sentences for <span className="zh">{word.simplified}</span>
           </span>
@@ -318,18 +357,44 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
             {isReadingAll ? <Square size={13} /> : <Play size={13} />}
             <span>{isReadingAll ? 'Stop' : 'Read All'}</span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsFullscreen((v) => {
+                const next = !v;
+                if (next) setIsExpanded(true);
+                return next;
+              });
+            }}
+            className={`topbar-btn${isFullscreen ? ' active' : ''}`}
+            title={isFullscreen ? 'Exit full screen (Esc)' : 'Open sentence bank full screen'}
+            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen sentence bank'}
+          >
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            <span>{isFullscreen ? 'Exit' : 'Full Screen'}</span>
+          </button>
         </div>
       </div>
 
       {/* Sentences List */}
-      {isExpanded && (
+      {showList && (
         <div
-          style={{
-            maxHeight: '440px',
-            overflowY: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
+          style={
+            isFullscreen
+              ? {
+                  flex: 1,
+                  minHeight: 0,
+                  overflowY: 'auto',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }
+              : {
+                  maxHeight: '440px',
+                  overflowY: 'auto',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }
+          }
         >
           {allSentences.map((s, idx) => {
             const isActive = activeReadIndex === idx;
