@@ -7,7 +7,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { HskVocabWord } from '../types/hsk';
-import { getHundredSentencesForWord } from '../data/wordSentenceBank';
+import { getSentencesForWord } from '../data/wordSentenceBank';
 import { speakMandarin, stopMandarinSpeech } from '../utils/speech';
 
 interface WordSentencesPanelProps {
@@ -36,7 +36,7 @@ export const WordSentencesPanel: React.FC<WordSentencesPanelProps> = ({
   const readTimerRef = useRef<number | null>(null);
   const safetyTimerRef = useRef<number | null>(null);
 
-  const allSentences = useMemo(() => getHundredSentencesForWord(word), [word]);
+  const allSentences = useMemo(() => getSentencesForWord(word), [word]);
 
   const clearReadTimers = useCallback(() => {
     if (readTimerRef.current !== null) {

@@ -1645,7 +1645,7 @@ export const CharWritingPractice: React.FC<CharWritingPracticeProps> = ({
         )}
       </section>
 
-      {/* Up to 100 Sentences for the Current Word + Read Aloud */}
+      {/* Unique Sentences for the Current Word + Read Aloud */}
       <WordSentencesPanel
         word={currentWord}
         selectedVoiceURI={selectedVoiceURI}

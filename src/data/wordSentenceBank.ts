@@ -96,16 +96,6 @@ const GENERAL_FRAMES: SentenceFrame[] = [
   { zh: (w) => `你能解释一下“${w}”的意思吗？`, py: (p) => `Nǐ néng jiěshì yíxià "${p}" de yìsi ma?`, en: (m) => `Can you explain the meaning of "${m}"?` },
 ];
 
-// Varied prefixes/time-context wrappers to turn 20 base frames into 100 unique, natural sentences
-const CONTEXT_PREFIXES: Array<{ zh: string; py: string; en: string }> = [
-  { zh: '', py: '', en: '' },
-  { zh: '今天，', py: 'Jīntiān, ', en: 'Today, ' },
-  { zh: '在公司里，', py: 'Zài gōngsī lǐ, ', en: 'At the office, ' },
-  { zh: '在学校里，', py: 'Zài xuéxiào lǐ, ', en: 'At school, ' },
-  { zh: '最近，', py: 'Zuìjìn, ', en: 'Recently, ' },
-  { zh: '其实，', py: 'Qíshí, ', en: 'Actually, ' },
-];
-
 function cleanMeaning(word: HskVocabWord): string {
   const first = word.meanings?.[0] ?? word.simplified;
   return first.split(',')[0].trim().replace(/^to\s+/i, '');
@@ -121,7 +111,7 @@ function getBaseFrames(word: HskVocabWord): SentenceFrame[] {
 
 const cache = new Map<number, OfflineWordSentence[]>();
 
-export function getHundredSentencesForWord(word: HskVocabWord): OfflineWordSentence[] {
+export function getSentencesForWord(word: HskVocabWord): OfflineWordSentence[] {
   const hit = cache.get(word.id);
   if (hit) return hit;
 
@@ -159,34 +149,22 @@ export function getHundredSentencesForWord(word: HskVocabWord): OfflineWordSente
     }
   }
 
-  // 3. Fill up to 100 unique offline sentences using POS-matched frames + varied contexts
+  // 3. Add unique sentences from POS-matched frames + general frames (no repeated prefixes)
   const primaryMeaning = cleanMeaning(word);
   const rawMeaning = (word.meanings?.[0] ?? word.simplified).split(',')[0].trim();
   const baseFrames = getBaseFrames(word);
   const allFrames = [...baseFrames, ...GENERAL_FRAMES];
 
-  for (let pIdx = 0; pIdx < CONTEXT_PREFIXES.length && result.length < 100; pIdx++) {
-    const prefix = CONTEXT_PREFIXES[pIdx];
-    for (let fIdx = 0; fIdx < allFrames.length && result.length < 100; fIdx++) {
-      const frame = allFrames[(fIdx + word.id) % allFrames.length];
-      const meaningToUse =
-        baseFrames === VERB_FRAMES && fIdx < baseFrames.length ? primaryMeaning : rawMeaning;
-      const baseZh = frame.zh(word.simplified);
-      const basePy = frame.py(word.pinyin);
-      const baseEn = frame.en(meaningToUse);
-
-      if (!prefix.zh) {
-        pushUnique({ zh: baseZh, pinyin: basePy, en: baseEn });
-      } else {
-        const lowerPy = basePy.charAt(0).toLowerCase() + basePy.slice(1);
-        const lowerEn = baseEn.charAt(0).toLowerCase() + baseEn.slice(1);
-        pushUnique({
-          zh: `${prefix.zh}${baseZh}`,
-          pinyin: `${prefix.py}${lowerPy}`,
-          en: `${prefix.en}${lowerEn}`,
-        });
-      }
-    }
+  for (let i = 0; i < allFrames.length; i++) {
+    const fIdx = (i + word.id) % allFrames.length;
+    const frame = allFrames[fIdx];
+    const meaningToUse =
+      baseFrames === VERB_FRAMES && fIdx < baseFrames.length ? primaryMeaning : rawMeaning;
+    pushUnique({
+      zh: frame.zh(word.simplified),
+      pinyin: frame.py(word.pinyin),
+      en: frame.en(meaningToUse),
+    });
   }
 
   cache.set(word.id, result);
