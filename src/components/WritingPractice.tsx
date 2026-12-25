@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { HSK4_WRITING_PROMPTS, HskWritingPrompt } from '../data/hsk4WritingPrompts';
 import { DEEPSEEK_KEY_STORAGE, evaluateWritingWithDeepSeek, WritingFeedback } from '../utils/deepseek';
-import { lookupPinyinCandidates } from '../utils/pinyinIme';
+import { lookupPinyinCandidateDetails } from '../utils/pinyinIme';
 import { speakMandarin, stopMandarinSpeech } from '../utils/speech';
 import { SpeakerButton } from './SpeakerButton';
 
@@ -83,7 +83,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
   );
 
   const candidates = useMemo(
-    () => (imeEnabled ? lookupPinyinCandidates(pinyinBuffer) : []),
+    () => (imeEnabled ? lookupPinyinCandidateDetails(pinyinBuffer) : []),
     [imeEnabled, pinyinBuffer]
   );
 
@@ -156,25 +156,25 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
       }
       if (e.key === ' ') {
         e.preventDefault();
-        commitCandidate(candidates[0] ?? pinyinBuffer);
+        commitCandidate(candidates[0]?.zh ?? pinyinBuffer);
         return;
       }
       if (e.key === 'Enter') {
         e.preventDefault();
-        commitCandidate(candidates[0] ?? pinyinBuffer);
+        commitCandidate(candidates[0]?.zh ?? pinyinBuffer);
         return;
       }
       if (/^[1-7]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
         if (candidates[idx]) {
           e.preventDefault();
-          commitCandidate(candidates[idx]);
+          commitCandidate(candidates[idx].zh);
           return;
         }
       }
       if (PUNCTUATION_MAP[e.key]) {
         e.preventDefault();
-        commitCandidate(candidates[0] ?? pinyinBuffer, PUNCTUATION_MAP[e.key]);
+        commitCandidate(candidates[0]?.zh ?? pinyinBuffer, PUNCTUATION_MAP[e.key]);
         return;
       }
     } else if (PUNCTUATION_MAP[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -622,12 +622,12 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
               {candidates.length > 0 ? (
                 candidates.map((cand, idx) => (
                   <button
-                    key={`${cand}-${idx}`}
+                    key={`${cand.zh}-${idx}`}
                     type="button"
                     className="ime-candidate-btn"
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      commitCandidate(cand);
+                      commitCandidate(cand.zh);
                     }}
                     style={{
                       border: idx === 0 ? '1.5px solid var(--accent)' : '1px solid var(--border)',
@@ -638,8 +638,19 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                       {idx + 1}.
                     </span>
                     <span className="zh" style={{ fontWeight: 500 }}>
-                      {cand}
+                      {cand.zh}
                     </span>
+                    {cand.meaning && (
+                      <span
+                        style={{
+                          fontSize: '0.76rem',
+                          fontWeight: 400,
+                          color: 'var(--text-muted)',
+                        }}
+                      >
+                        {cand.meaning}
+                      </span>
+                    )}
                   </button>
                 ))
               ) : (

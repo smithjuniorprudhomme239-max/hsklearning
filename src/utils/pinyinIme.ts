@@ -460,11 +460,58 @@ function buildPinyinMap(): Map<string, string[]> {
 
 const PINYIN_MAP = buildPinyinMap();
 
-export function lookupPinyinCandidates(buffer: string): string[] {
-  const key = buffer.toLowerCase().replace(/[^a-z]/g, '');
-  if (!key) return [];
+export interface PinyinCandidate {
+  zh: string;
+  meaning?: string;
+}
 
-  const exact = PINYIN_MAP.get(key) ?? [];
+const CORE_MEANINGS: Record<string, string> = {
+  '我': 'I, me', '你': 'you', '他': 'he, him', '她': 'she, her', '它': 'it',
+  '我们': 'we, us', '你们': 'you (plural)', '他们': 'they, them',
+  '的': 'of, possessive', '了': 'completed action', '吗': 'question particle', '呢': 'question particle',
+  '是': 'to be', '在': 'at, in', '有': 'to have', '不': 'not', '没': 'not have',
+  '人': 'person', '大': 'big', '小': 'small', '好': 'good', '很': 'very',
+  '中国': 'China', '中文': 'Chinese', '老师': 'teacher', '学生': 'student',
+  '今天': 'today', '明天': 'tomorrow', '昨天': 'yesterday', '现在': 'now',
+  '喜欢': 'to like', '学习': 'to study', '工作': 'work, to work', '吃': 'to eat',
+  '喝': 'to drink', '看': 'to see, to read', '说': 'to speak', '听': 'to listen',
+  '写': 'to write', '去': 'to go', '来': 'to come', '做': 'to do', '家': 'home, family',
+  '学校': 'school', '朋友': 'friend', '水': 'water', '饭': 'meal, rice', '茶': 'tea',
+  '车': 'car, vehicle', '书': 'book', '一': 'one', '二': 'two', '三': 'three',
+  '这': 'this', '那': 'that', '什么': 'what', '怎么': 'how', '为什么': 'why',
+  '一遍': 'once, one time', '一边': 'while, on the one hand',
+  '成': 'to become, to succeed', '城': 'city', '乘': 'to ride',
+  '澈': 'clear', '握': 'to hold', '窝': 'nest', '按': 'to press, according to',
+  '时': 'time', '照': 'according to, to shine',
+};
+
+function shortMeaning(raw: string): string {
+  const first = raw.split(/[,;；，]/)[0].trim();
+  return first.length > 30 ? `${first.slice(0, 29)}…` : first;
+}
+
+function buildMeaningMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const [zh, en] of Object.entries(CORE_MEANINGS)) {
+    map.set(zh, shortMeaning(en));
+  }
+  for (const item of hsk4VocabRaw as HskVocabWord[]) {
+    if (item.meanings?.[0]) map.set(item.simplified, shortMeaning(item.meanings[0]));
+  }
+  for (const sent of HSK4_SENTENCES) {
+    if (sent.wordMeaning) map.set(sent.word, shortMeaning(sent.wordMeaning));
+  }
+  for (const prompt of HSK4_WRITING_PROMPTS) {
+    for (const target of prompt.targetWords) {
+      if (target.en) map.set(target.zh, shortMeaning(target.en));
+    }
+  }
+  return map;
+}
+
+const MEANING_MAP = buildMeaningMap();
+
+function collectCandidateZh(key: string, exact: string[]): string[] {
   if (exact.length >= 7) return exact.slice(0, 7);
 
   // Prefix matches so typing e.g. "anp" shows "安排" right away
@@ -481,4 +528,17 @@ export function lookupPinyinCandidates(buffer: string): string[] {
   }
 
   return prefixMatches;
+}
+
+export function lookupPinyinCandidateDetails(buffer: string): PinyinCandidate[] {
+  const key = buffer.toLowerCase().replace(/[^a-z]/g, '');
+  if (!key) return [];
+  return collectCandidateZh(key, PINYIN_MAP.get(key) ?? []).map((zh) => {
+    const meaning = MEANING_MAP.get(zh);
+    return meaning ? { zh, meaning } : { zh };
+  });
+}
+
+export function lookupPinyinCandidates(buffer: string): string[] {
+  return lookupPinyinCandidateDetails(buffer).map((c) => c.zh);
 }

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Keyboard, RotateCcw } from 'lucide-react';
-import { lookupPinyinCandidates } from '../utils/pinyinIme';
+import { lookupPinyinCandidateDetails } from '../utils/pinyinIme';
 
 interface ChineseInputProps {
   value: string;
@@ -31,7 +31,7 @@ export const ChineseInput: React.FC<ChineseInputProps> = ({
   const [isComposing, setIsComposing] = useState(false);
 
   const candidates = useMemo(
-    () => (imeEnabled ? lookupPinyinCandidates(pinyinBuffer) : []),
+    () => (imeEnabled ? lookupPinyinCandidateDetails(pinyinBuffer) : []),
     [imeEnabled, pinyinBuffer]
   );
 
@@ -48,7 +48,7 @@ export const ChineseInput: React.FC<ChineseInputProps> = ({
     if (e.key === 'Enter') {
       if (pinyinBuffer) {
         e.preventDefault();
-        commitCandidate(candidates[0] ?? pinyinBuffer);
+        commitCandidate(candidates[0]?.zh ?? pinyinBuffer);
         return;
       }
       if (isComplete) {
@@ -80,20 +80,20 @@ export const ChineseInput: React.FC<ChineseInputProps> = ({
       }
       if (e.key === ' ') {
         e.preventDefault();
-        commitCandidate(candidates[0] ?? pinyinBuffer);
+        commitCandidate(candidates[0]?.zh ?? pinyinBuffer);
         return;
       }
       if (/^[1-7]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
         if (candidates[idx]) {
           e.preventDefault();
-          commitCandidate(candidates[idx]);
+          commitCandidate(candidates[idx].zh);
           return;
         }
       }
       if (PUNCTUATION_MAP[e.key]) {
         e.preventDefault();
-        commitCandidate(candidates[0] ?? pinyinBuffer, PUNCTUATION_MAP[e.key]);
+        commitCandidate(candidates[0]?.zh ?? pinyinBuffer, PUNCTUATION_MAP[e.key]);
         return;
       }
     } else if (PUNCTUATION_MAP[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -145,11 +145,11 @@ export const ChineseInput: React.FC<ChineseInputProps> = ({
             {candidates.length > 0 ? (
               candidates.map((cand, idx) => (
                 <button
-                  key={`${cand}-${idx}`}
+                  key={`${cand.zh}-${idx}`}
                   type="button"
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    commitCandidate(cand);
+                    commitCandidate(cand.zh);
                   }}
                   className="ime-candidate-btn"
                   style={{
@@ -167,8 +167,19 @@ export const ChineseInput: React.FC<ChineseInputProps> = ({
                     {idx + 1}.
                   </span>
                   <span className="zh" style={{ fontWeight: 500 }}>
-                    {cand}
+                    {cand.zh}
                   </span>
+                  {cand.meaning && (
+                    <span
+                      style={{
+                        fontSize: '0.76rem',
+                        fontWeight: 400,
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      {cand.meaning}
+                    </span>
+                  )}
                 </button>
               ))
             ) : (
