@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Library,
   MessageCircleQuestion,
+  MessageSquareText,
   Mic,
   Music2,
   PenLine,
@@ -18,6 +19,8 @@ interface HomePageProps {
   counts: {
     sentenceSets: number;
     completedSentenceSets: number;
+    phraseSets: number;
+    completedPhraseSets: number;
     vocabSets: number;
     completedVocabSets: number;
     stories: number;
@@ -50,12 +53,14 @@ interface Section {
 export const HomePage: React.FC<HomePageProps> = ({ onOpen, counts }) => {
   const totalTasks =
     counts.sentenceSets +
+    counts.phraseSets +
     counts.vocabSets +
     counts.stories +
     counts.writingPrompts +
     counts.oralQuestions;
   const doneTasks =
     counts.completedSentenceSets +
+    counts.completedPhraseSets +
     counts.completedVocabSets +
     counts.completedStories +
     counts.completedWritingPrompts +
@@ -73,6 +78,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpen, counts }) => {
           icon: <BookOpen size={18} />,
           done: counts.completedSentenceSets,
           total: counts.sentenceSets,
+        },
+        {
+          mode: 'phrases',
+          title: 'Everyday Phrases',
+          description: 'Browse and type common daily HSK 4 phrases in sets of 20.',
+          icon: <MessageSquareText size={18} />,
+          done: counts.completedPhraseSets,
+          total: counts.phraseSets,
         },
         {
           mode: 'vocab-sets',

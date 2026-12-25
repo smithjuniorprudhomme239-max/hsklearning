@@ -9,6 +9,7 @@ import {
   LogIn,
   LogOut,
   MessageCircleQuestion,
+  MessageSquareText,
   Mic,
   Moon,
   Music2,
@@ -41,6 +42,8 @@ interface AppSidebarProps {
   counts: {
     sentenceSets: number;
     completedSentenceSets: number;
+    phraseSets: number;
+    completedPhraseSets: number;
     vocabSets: number;
     completedVocabSets: number;
     stories: number;
@@ -73,6 +76,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       label: 'Sentences',
       icon: <BookOpen size={17} />,
       badge: `${counts.completedSentenceSets}/${counts.sentenceSets}`,
+    },
+    {
+      mode: 'phrases',
+      label: 'Everyday Phrases',
+      icon: <MessageSquareText size={17} />,
+      badge: `${counts.completedPhraseSets}/${counts.phraseSets}`,
     },
     {
       mode: 'vocab-sets',

@@ -38,19 +38,24 @@ import { TonePronunciationPractice } from './components/TonePronunciationPractic
 import { SpeakPronunciationPractice } from './components/SpeakPronunciationPractice';
 import { OralQaPractice } from './components/OralQaPractice';
 import { CharWritingPractice } from './components/CharWritingPractice';
+import { PhrasesPractice } from './components/PhrasesPractice';
 import { HomePage } from './components/HomePage';
 import { AppSidebar } from './components/AppSidebar';
 import { AuthScreen } from './components/AuthScreen';
 import { HSK4_STORIES } from './data/hsk4Stories';
 import { HSK4_WRITING_PROMPTS } from './data/hsk4WritingPrompts';
 import { HSK4_ORAL_QUESTIONS } from './data/hsk4OralQuestions';
+import { chunkPhrasesIntoSets, HSK4_PHRASES } from './data/hsk4Phrases';
 import { chunkSentencesIntoSets, chunkVocabIntoSets } from './utils/vocabMatching';
 
 const hsk4Vocab = hsk4VocabRaw as HskVocabWord[];
 const hsk4Sets = chunkVocabIntoSets(hsk4Vocab, 20);
 const hsk4SentenceSets = chunkSentencesIntoSets(HSK4_SENTENCES, 10);
+const hsk4PhraseSets = chunkPhrasesIntoSets(HSK4_PHRASES, 20);
 const COMPLETED_SETS_STORAGE_KEY = 'hsk4_completed_sets_v1';
 const COMPLETED_SENTENCE_SETS_STORAGE_KEY = 'hsk4_completed_sentence_sets_v1';
+const COMPLETED_PHRASE_SETS_STORAGE_KEY = 'hsk4_completed_phrase_sets_v1';
+const COMPLETED_PHRASES_STORAGE_KEY = 'hsk4_completed_phrases_v1';
 const COMPLETED_STORIES_STORAGE_KEY = 'hsk4_completed_stories_v1';
 const COMPLETED_WORDS_STORAGE_KEY = 'hsk4_completed_words_v1';
 const COMPLETED_SPOKEN_WORDS_STORAGE_KEY = 'hsk4_completed_spoken_words_v1';
@@ -63,6 +68,7 @@ const SESSION_STORAGE_KEY = 'hsk4_session_v1';
 const HSK4_MODES: Hsk4Mode[] = [
   'home',
   'sentences',
+  'phrases',
   'vocab-sets',
   'stories',
   'writing',
@@ -78,6 +84,7 @@ interface SavedSession {
   hsk4Mode?: Hsk4Mode;
   selectedSetNumber?: number | null;
   selectedSentenceSetNumber?: number | null;
+  selectedPhraseSetNumber?: number | null;
   selectedStoryId?: number | null;
   drillWordId?: number | null;
 }
@@ -130,6 +137,10 @@ export function App() {
   const [selectedSentenceSetNumber, setSelectedSentenceSetNumber] = useState<number | null>(() => {
     const n = initialSession.selectedSentenceSetNumber;
     return n != null && n >= 1 && n <= hsk4SentenceSets.length ? n : null;
+  });
+  const [selectedPhraseSetNumber, setSelectedPhraseSetNumber] = useState<number | null>(() => {
+    const n = initialSession.selectedPhraseSetNumber;
+    return n != null && n >= 1 && n <= hsk4PhraseSets.length ? n : null;
   });
   const [selectedStoryId, setSelectedStoryId] = useState<number | null>(() => {
     const id = initialSession.selectedStoryId;
@@ -208,6 +219,24 @@ export function App() {
     }
     return new Set();
   });
+  const [completedPhraseSetNumbers, setCompletedPhraseSetNumbers] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_PHRASE_SETS_STORAGE_KEY);
+      if (saved) return new Set(JSON.parse(saved) as number[]);
+    } catch {
+      // ignore storage errors
+    }
+    return new Set();
+  });
+  const [completedPhraseIds, setCompletedPhraseIds] = useState<Set<number>>(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_PHRASES_STORAGE_KEY);
+      if (saved) return new Set(JSON.parse(saved) as number[]);
+    } catch {
+      // ignore storage errors
+    }
+    return new Set();
+  });
   const [completedStoryIds, setCompletedStoryIds] = useState<Set<number>>(() => {
     try {
       const saved = localStorage.getItem(COMPLETED_STORIES_STORAGE_KEY);
@@ -275,6 +304,7 @@ export function App() {
           hsk4Mode,
           selectedSetNumber,
           selectedSentenceSetNumber,
+          selectedPhraseSetNumber,
           selectedStoryId,
           drillWordId: drillWord?.id ?? null,
         } satisfies SavedSession)
@@ -287,6 +317,7 @@ export function App() {
     hsk4Mode,
     selectedSetNumber,
     selectedSentenceSetNumber,
+    selectedPhraseSetNumber,
     selectedStoryId,
     drillWord,
   ]);
@@ -488,6 +519,62 @@ export function App() {
     },
     [persistCompletedSentenceSets]
   );
+
+  const togglePhraseSetComplete = useCallback((setNumber: number) => {
+    setCompletedPhraseSetNumbers((prev) => {
+      const next = new Set(prev);
+      if (next.has(setNumber)) next.delete(setNumber);
+      else next.add(setNumber);
+      try {
+        localStorage.setItem(COMPLETED_PHRASE_SETS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const markPhraseSetComplete = useCallback((setNumber: number) => {
+    setCompletedPhraseSetNumbers((prev) => {
+      if (prev.has(setNumber)) return prev;
+      const next = new Set(prev);
+      next.add(setNumber);
+      try {
+        localStorage.setItem(COMPLETED_PHRASE_SETS_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const togglePhraseComplete = useCallback((phraseId: number) => {
+    setCompletedPhraseIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(phraseId)) next.delete(phraseId);
+      else next.add(phraseId);
+      try {
+        localStorage.setItem(COMPLETED_PHRASES_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const markPhraseComplete = useCallback((phraseId: number) => {
+    setCompletedPhraseIds((prev) => {
+      if (prev.has(phraseId)) return prev;
+      const next = new Set(prev);
+      next.add(phraseId);
+      try {
+        localStorage.setItem(COMPLETED_PHRASES_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const toggleStoryComplete = useCallback((storyId: number) => {
     setCompletedStoryIds((prev) => {
@@ -699,6 +786,7 @@ export function App() {
     setHsk4Mode('home');
     setSelectedSetNumber(null);
     setSelectedSentenceSetNumber(null);
+    setSelectedPhraseSetNumber(null);
     setSelectedStoryId(null);
     setIsVocabOpen(false);
   }, [clearReplayTimer]);
@@ -712,6 +800,7 @@ export function App() {
       setHsk4Mode(mode);
       setSelectedSetNumber(null);
       setSelectedSentenceSetNumber(null);
+      setSelectedPhraseSetNumber(null);
       setSelectedStoryId(null);
       setIsVocabOpen(false);
     },
@@ -738,6 +827,8 @@ export function App() {
         return 'Home';
       case 'sentences':
         return selectedSentenceSetNumber ? `Sentences · Set ${selectedSentenceSetNumber}` : 'Sentence Sets';
+      case 'phrases':
+        return selectedPhraseSetNumber ? `Phrases · Set ${selectedPhraseSetNumber}` : 'Everyday Phrases';
       case 'vocab-sets':
         return selectedSetNumber ? `Vocabulary · Set ${selectedSetNumber}` : 'Vocabulary Sets';
       case 'stories':
@@ -759,12 +850,13 @@ export function App() {
       default:
         return 'New HSK 4';
     }
-  }, [activeLevel, drillWord, hsk4Mode, selectedSentenceSetNumber, selectedSetNumber, selectedStoryId]);
+  }, [activeLevel, drillWord, hsk4Mode, selectedPhraseSetNumber, selectedSentenceSetNumber, selectedSetNumber, selectedStoryId]);
 
   const showAudioSettings =
     activeLevel === 'hsk4' &&
     !drillWord &&
     (hsk4Mode === 'sentences' ||
+      hsk4Mode === 'phrases' ||
       hsk4Mode === 'speaking' ||
       hsk4Mode === 'oral-qa' ||
       hsk4Mode === 'char-pad' ||
@@ -788,6 +880,8 @@ export function App() {
         counts={{
           sentenceSets: hsk4SentenceSets.length,
           completedSentenceSets: completedSentenceSetNumbers.size,
+          phraseSets: hsk4PhraseSets.length,
+          completedPhraseSets: completedPhraseSetNumbers.size,
           vocabSets: hsk4Sets.length,
           completedVocabSets: completedSetNumbers.size,
           stories: HSK4_STORIES.length,
@@ -967,6 +1061,8 @@ export function App() {
           counts={{
             sentenceSets: hsk4SentenceSets.length,
             completedSentenceSets: completedSentenceSetNumbers.size,
+            phraseSets: hsk4PhraseSets.length,
+            completedPhraseSets: completedPhraseSetNumbers.size,
             vocabSets: hsk4Sets.length,
             completedVocabSets: completedSetNumbers.size,
             stories: HSK4_STORIES.length,
@@ -980,6 +1076,20 @@ export function App() {
             completedSpokenWords: completedSpokenWordIds.size,
             completedDrawnWords: completedDrawnWordIds.size,
           }}
+        />
+      ) : hsk4Mode === 'phrases' ? (
+        <PhrasesPractice
+          sets={hsk4PhraseSets}
+          selectedSetNumber={selectedPhraseSetNumber}
+          onSelectSet={setSelectedPhraseSetNumber}
+          completedSetNumbers={completedPhraseSetNumbers}
+          onToggleSetComplete={togglePhraseSetComplete}
+          onMarkSetComplete={markPhraseSetComplete}
+          completedPhraseIds={completedPhraseIds}
+          onTogglePhraseComplete={togglePhraseComplete}
+          onMarkPhraseComplete={markPhraseComplete}
+          selectedVoiceURI={selectedVoiceURI}
+          speechRate={speechRate}
         />
       ) : hsk4Mode === 'tones' ? (
         <TonePronunciationPractice selectedVoiceURI={selectedVoiceURI} />

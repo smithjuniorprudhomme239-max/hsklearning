@@ -3,6 +3,7 @@ export type HskLevel = 'hsk4' | 'hsk5';
 export type Hsk4Mode =
   | 'home'
   | 'sentences'
+  | 'phrases'
   | 'vocab-sets'
   | 'stories'
   | 'writing'
