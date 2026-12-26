@@ -1,0 +1,24 @@
+{
+  "NOUN_FRAMES": [
+    ["我每天都能看到{w}。", "Wǒ měitiān dōu néng kàndào {p}.", "I can see {m} every day."],
+    ["这个{w}非常重要。", "Zhège {p} fēicháng zhòngyào.", "This {m} is very important."],
+    ["我们对{w}很感兴趣。", "Wǒmen duì {p} hěn gǎn xìngqù.", "We are very interested in {m}."],
+    ["你知道这个{w}是什么意思吗？", "Nǐ zhīdào zhège {p} shì shénme yìsi ma?", "Do you know what this {m} means?"],
+    ["老师正在给大家介绍{w}。", "Lǎoshī zhèngzài gěi dàjiā jièshào {p}.", "The teacher is introducing {m} to everyone."],
+    ["昨天我们在会上讨论了{w}。", "Zuótiān wǒmen zài huì shàng tǎolùn le {p}.", "Yesterday we discussed {m} at the meeting."],
+    ["他特别喜欢聊关于{w}的话题。", "Tā tèbié xǐhuan liáo guānyú {p} de huàtí.", "He especially likes talking about topics related to {m}."],
+    ["请记住“{w}”这个词。", "Qǐng jìzhù “{p}” zhège cí.", "Please remember the word “{m}”."],
+    ["大家都在寻找更好的{w}。", "Dàjiā dōu zài xúnzhǎo gèng hǎo de {p}.", "Everyone is looking for a better {m}."],
+    ["如果没有{w}，事情会很难办。", "Rúguǒ méiyǒu {p}, shìqing huì hěn nán bàn.", "Without {m}, things would be hard to handle."],
+    ["她花了不少时间研究{w}。", "Tā huā le bùshǎo shíjiān yánjiū {p}.", "She spent quite a lot of time studying {m}."],
+    ["我朋友以前没有听说过{w}。", "Wǒ péngyou yǐqián méiyǒu tīngshuō guo {p}.", "My friend had never heard of {m} before."],
+    ["在生活中，{w}是少不了的。", "Zài shēnghuó zhōng, {p} shì shǎo bùliǎo de.", "In daily life, {m} is indispensable."],
+    ["这篇文章提到了{w}。", "Zhè piān wénzhāng tídào le {p}.", "This article mentioned {m}."],
+    ["你能给我举一个关于{w}的例子吗？", "Nǐ néng gěi wǒ jǔ yígè guānyú {p} de lìzi ma?", "Can you give me an example about {m}?"],
+    ["很多人越来越重视{w}。", "Hěn duō rén yuèláiyuè zhòngshì {p}.", "More and more people pay attention to {m}."],
+    ["我打算明天再了解{w}。", "Wǒ dǎsuàn míngtiān zài liǎojiě {p}.", "I plan to learn more about {m} tomorrow."],
+    ["他觉得{w}其实并不复杂。", "Tā juéde {p} qíshí bìng bù fùzá.", "He feels {m} is actually not complicated."],
+    ["今天的课文里出现了{w}。", "Jīntiān de kèwén lǐ chūxiàn le {p}.", "Today's lesson includes {m}."],
+    ["你觉得{w}对我们有帮助吗？", "Nǐ juéde {p} duì wǒmen yǒu bāngzhù ma?", "Do you think {m} is helpful to us?"]
+  ]
+}

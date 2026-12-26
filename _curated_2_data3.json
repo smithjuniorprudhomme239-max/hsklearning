@@ -1,0 +1,68 @@
+{
+  "肯定": [
+    ["这件事我肯定能做到。", "Zhè jiàn shì wǒ kěndìng néng zuò dào.", "I am sure I can do this."],
+    ["他肯定会同意这个计划的。", "Tā kěndìng huì tóngyì zhège jìhuà de.", "He will definitely agree to this plan."],
+    ["如果你努力，肯定会有进步。", "Rúguǒ nǐ nǔlì, kěndìng huì yǒu jìnbù.", "If you work hard, you will definitely make progress."],
+    ["答案肯定是这个吗？", "Dá’àn kěndìng shì zhège ma?", "Are you sure the answer is this one?"]
+  ],
+  "老是": [
+    ["他老是忘记带伞。", "Tā lǎoshì wàngjì dài sǎn.", "He always forgets to bring an umbrella."],
+    ["你别老是玩手机，对眼睛不好。", "Nǐ bié lǎoshì wán shǒujī, duì yǎnjing bù hǎo.", "Do not always play on your phone; it is bad for your eyes."],
+    ["她老是说自己没时间。", "Tā lǎoshì shuō zìjǐ méi shíjiān.", "She always says she has no time."],
+    ["这孩子老是不愿意睡觉。", "Zhè háizi lǎoshì bù yuànyì shuìjiào.", "This child is always unwilling to sleep."]
+  ],
+  "难道": [
+    ["难道你不知道这件事吗？", "Nándào nǐ bù zhīdào zhè jiàn shì ma?", "Is it possible you do not know about this?"],
+    ["难道我们就这样放弃了吗？", "Nándào wǒmen jiù zhèyàng fàngqì le ma?", "Are we really going to give up like this?"],
+    ["这难道不是你的错吗？", "Zhè nándào bú shì nǐ de cuò ma?", "Isn't this your fault?"],
+    ["难道他没有告诉你吗？", "Nándào tā méiyǒu gàosu nǐ ma?", "Did he really not tell you?"]
+  ],
+  "嗯": [
+    ["嗯，我知道了。", "Ng, wǒ zhīdào le.", "Mm, I know."],
+    ["嗯，这个主意不错。", "Ng, zhège zhǔyi búcuò.", "Mm, this idea is not bad."],
+    ["嗯，你说得对。", "Ng, nǐ shuō de duì.", "Mm, you are right."],
+    ["嗯，我马上就来。", "Ng, wǒ mǎshàng jiù lái.", "Mm, I will come right away."]
+  ],
+  "偶尔": [
+    ["我偶尔会去那家咖啡馆坐坐。", "Wǒ ǒu'ěr huì qù nà jiā kāfēiguǎn zuòzuo.", "I occasionally go to that coffee shop to sit for a while."],
+    ["他偶尔也会迟到。", "Tā ǒu'ěr yě huì chídào.", "He occasionally is late too."],
+    ["我们偶尔在一起吃饭。", "Wǒmen ǒu'ěr zài yìqǐ chīfàn.", "We occasionally eat together."],
+    ["偶尔听听音乐，可以让心情变好。", "Ǒu'ěr tīngting yīnyuè, kěyǐ ràng xīnqíng biàn hǎo.", "Listening to music occasionally can make your mood better."]
+  ],
+  "千万": [
+    ["过马路时千万要注意安全。", "Guò mǎlù shí qiānwàn yào zhùyì ānquán.", "Do be sure to pay attention to safety when crossing the road."],
+    ["这件事千万不要告诉别人。", "Zhè jiàn shì qiānwàn búyào gàosu biérén.", "By all means do not tell anyone about this."],
+    ["出门的时候千万别忘了带护照。", "Chūmén de shíhou qiānwàn bié wàng le dài hùzhào.", "When going out, be sure not to forget your passport."],
+    ["你千万不要相信他的话。", "Nǐ qiānwàn búyào xiāngxìn tā de huà.", "By all means do not believe what he says."]
+  ],
+  "却": [
+    ["他努力了很久，却还是失败了。", "Tā nǔlì le hěn jiǔ, què háishi shībài le.", "He worked hard for a long time, yet still failed."],
+    ["天气很冷，他却只穿了一件衬衫。", "Tiānqì hěn lěng, tā què zhǐ chuān le yí jiàn chènshān.", "The weather was very cold, yet he only wore a shirt."],
+    ["他答应帮我，却一直没有来。", "Tā dāying bāng wǒ, què yìzhí méiyǒu lái.", "He promised to help me, yet he never came."],
+    ["她看起来很年轻，却已经有两个孩子了。", "Tā kàn qǐlái hěn niánqīng, què yǐjīng yǒu liǎng gè háizi le.", "She looks very young, yet she already has two children."]
+  ],
+  "确实": [
+    ["这个问题确实不容易解决。", "Zhège wèntí quèshí bù róngyì jiějué.", "This problem is indeed not easy to solve."],
+    ["他确实做到了他说的话。", "Tā quèshí zuò dào le tā shuō de huà.", "He indeed did what he said."],
+    ["这家店的味道确实不错。", "Zhè jiā diàn de wèidào quèshí búcuò.", "This shop’s food is indeed quite good."],
+    ["他确实很努力，我们应该学习他。", "Tā quèshí hěn nǔlì, wǒmen yīnggāi xuéxí tā.", "He is indeed very hardworking; we should learn from him."]
+  ],
+  "仍然": [
+    ["虽然下雨，比赛仍然照常举行。", "Suīrán xiàyǔ, bǐsài réngrán zhàocháng jǔxíng.", "Although it rained, the match was still held as usual."],
+    ["他病得很重，但仍然坚持工作。", "Tā bìng de hěn zhòng, dàn réngrán jiānchí gōngzuò.", "He was very sick, but still insisted on working."],
+    ["这么多年了，他仍然没有改变。", "Zhème duō nián le, tā réngrán méiyǒu gǎibiàn.", "After so many years, he still has not changed."],
+    ["时间过去了，问题仍然存在。", "Shíjiān guòqù le, wèntí réngrán cúnzài.", "Time has passed, but the problem still exists."]
+  ],
+  "稍微": [
+    ["这件衣服稍微有点儿大。", "Zhè jiàn yīfu shāowēi yǒudiǎnr dà.", "This piece of clothing is a bit too big."],
+    ["请你稍微等一下。", "Qǐng nǐ shāowēi děng yíxià.", "Please wait a little while."],
+    ["他稍微休息了一会儿就接着工作了。", "Tā shāowēi xiūxi le yíhuìr jiù jiēzhe gōngzuò le.", "He rested for a little while and then continued working."],
+    ["这个问题稍微复杂一点儿。", "Zhège wèntí shāowēi fùzá yìdiǎnr.", "This problem is a little more complicated."]
+  ],
+  "十分": [
+    ["这次活动十分成功。", "Zhè cì huódòng shífēn chénggōng.", "This activity was very successful."],
+    ["他对这个结果十分满意。", "Tā duì zhège jiéguǒ shífēn mǎnyì.", "He is very satisfied with this result."],
+    ["我们十分感谢你的帮助。", "Wǒmen shífēn gǎnxiè nǐ de bāngzhù.", "We are very grateful for your help."],
+    ["这个问题十分重要，请大家重视。", "Zhège wèntí shífēn zhòngyào, qǐng dàjiā zhòngshì.", "This matter is very important; please everyone pay attention."]
+  ]
+}

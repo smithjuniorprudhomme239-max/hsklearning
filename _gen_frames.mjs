@@ -4,15 +4,17 @@ import fs from 'fs';
 function frames(list) {
   return list
     .map(([zh, py, en]) => {
-      const zt = JSON.stringify(zh).replace(/\{w\}/g, '${w}');
-      const pt = JSON.stringify(py).replace(/\{p\}/g, '${p}');
-      const et = JSON.stringify(en).replace(/\{m\}/g, '${m}');
-      return `  { zh: (w) => \`${zh.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\{w\}/g, '${w}')}\`, py: (p) => \`${py.replace(/`/g, '\\`').replace(/\{p\}/g, '${p}')}\`, en: (m) => \`${en.replace(/`/g, '\\`').replace(/\{m\}/g, '${m}')}\` },`;
+      return '  { zh: (w) => `' + zh.replace(/`/g, '\\`').replace(/\{w\}/g, '${w}')
+        + '`, py: (p) => `' + py.replace(/`/g, '\\`').replace(/\{p\}/g, '${p}')
+        + '`, en: (m) => `' + en.replace(/`/g, '\\`').replace(/\{m\}/g, '${m}') + '` },';
     })
     .join('\n');
 }
 
-const data = JSON.parse(fs.readFileSync(new URL('./_frames_all.json', import.meta.url), 'utf8'));
+const data = {};
+for (const f of ['_frames_all.json', '_frames_verb_adj.json', '_frames_adv_conj.json', '_frames_special.json']) {
+  Object.assign(data, JSON.parse(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8')));
+}
 
 let src = '';
 src += `import { HskVocabWord } from '../types/hsk';\n`;
@@ -24,6 +26,16 @@ for (const [name, list] of Object.entries(data)) {
   src += `const ${name}: SentenceFrame[] = [\n${frames(list)}\n];\n\n`;
 }
 
+// Curated function-word sentences: inline the JSON as a typed literal.
+const curatedObj = JSON.parse(fs.readFileSync(new URL('./_curated_function_words.json', import.meta.url), 'utf8'));
+const curatedLiteral = '{\n' + Object.entries(curatedObj).map(([k, v]) => {
+  return '  ' + JSON.stringify(k) + ': ' + JSON.stringify(v);
+}).join(',\n') + '\n}';
+
+const loader = fs.readFileSync(new URL('./_curated_loader.ts', import.meta.url), 'utf8')
+  .replace('__CURATED_FUNCTION_WORDS__', curatedLiteral);
+
+src += loader + '\n\n';
 src += fs.readFileSync(new URL('./_logic.ts', import.meta.url), 'utf8');
 fs.writeFileSync(new URL('./src/data/wordSentenceBank.ts', import.meta.url), src);
-console.log('written', src.length);
+console.log('written', src.length, 'curated words', Object.keys(curatedObj).length);

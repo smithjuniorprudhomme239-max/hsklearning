@@ -1,0 +1,360 @@
+{
+  "PREPOSITION_FRAMES": [
+    [
+      "{w}老师的安排，我们提前完成了作业。",
+      "{p} lǎoshī de ānpái, wǒmen tíqián wánchéng le zuòyè.",
+      "{m} the teacher's arrangement, we finished our homework early."
+    ],
+    [
+      "{w}这次活动，我们学到了很多东西。",
+      "{p} zhè cì huódòng, wǒmen xué dào le hěn duō dōngxi.",
+      "{m} this activity, we learned a lot."
+    ],
+    [
+      "{w}他的努力，成绩提高得很快。",
+      "{p} tā de nǔlì, chéngjì tígāo de hěn kuài.",
+      "{m} his hard work, his grades improved quickly."
+    ],
+    [
+      "{w}这个问题，我想听听你的意见。",
+      "{p} zhège wèntí, wǒ xiǎng tīngting nǐ de yìjiàn.",
+      "{m} this question, I'd like to hear your opinion."
+    ],
+    [
+      "{w}天气的变化，我们调整了计划。",
+      "{p} tiānqì de biànhuà, wǒmen tiáozhěng le jìhuà.",
+      "{m} the change in weather, we adjusted our plans."
+    ],
+    [
+      "{w}大家的建议，他把文章改了好几遍。",
+      "{p} dàjiā de jiànyì, tā bǎ wénzhāng gǎi le hǎo jǐ biàn.",
+      "{m} everyone's suggestions, he revised the article several times."
+    ],
+    [
+      "{w}朋友的关系，他变得更开朗了。",
+      "{p} péngyou de guānxi, tā biàn de gèng kāilǎng le.",
+      "{m} his relationships with friends, he became more cheerful."
+    ],
+    [
+      "{w}时间，我们决定明年再来。",
+      "{p} shíjiān, wǒmen juédìng míngnián zài lái.",
+      "{m} time, we decided to come again next year."
+    ],
+    [
+      "{w}你的支持，这件事才顺利完成。",
+      "{p} nǐ de zhīchí, zhè jiàn shì cái shùnlì wánchéng.",
+      "{m} your support, this matter was finally completed smoothly."
+    ],
+    [
+      "{w}自己的经验，他给大家提了不少建议。",
+      "{p} zìjǐ de jīngyàn, tā gěi dàjiā tí le bùshǎo jiànyì.",
+      "{m} his own experience, he gave everyone quite a few suggestions."
+    ],
+    [
+      "{w}母亲的意见，她把工作地点换到了北京。",
+      "{p} mǔqīn de yìjiàn, tā bǎ gōngzuò dìdiǎn huàn dào le Běijīng.",
+      "{m} his/her mother's opinion, the work location was changed to Beijing."
+    ],
+    [
+      "{w}这次考试，他准备得很充分。",
+      "{p} zhè cì kǎoshì, tā zhǔnbèi de hěn chōngfèn.",
+      "{m} this exam, he prepared very thoroughly."
+    ],
+    [
+      "{w}同事的帮助，新员工很快适应了工作。",
+      "{p} tóngshì de bāngzhù, xīn yuángōng hěn kuài shìyìng le gōngzuò.",
+      "{m} the colleagues' help, the new employee quickly adapted to the job."
+    ],
+    [
+      "{w}实际情况，我们应该换个办法。",
+      "{p} shíjì qíngkuàng, wǒmen yīnggāi huàn gè bànfǎ.",
+      "{m} the actual situation, we should change our approach."
+    ],
+    [
+      "{w}老师的提醒，我注意到了一个细节。",
+      "{p} lǎoshī de tíxǐng, wǒ zhùyì dào le yígè xìjié.",
+      "{m} the teacher's reminder, I noticed a detail."
+    ],
+    [
+      "{w}今天的安排，我们下午去参观博物馆。",
+      "{p} jīntiān de ānpái, wǒmen xiàwǔ qù cānguān bówùguǎn.",
+      "{m} today's arrangement, we will visit the museum in the afternoon."
+    ],
+    [
+      "{w}这个标准，他的作品还不够完美。",
+      "{p} zhège biāozhǔn, tā de zuòpǐn hái bú gòu wánměi.",
+      "{m} this standard, his work is still not perfect enough."
+    ],
+    [
+      "{w}大家的意见，我们重新安排了时间。",
+      "{p} dàjiā de yìjiàn, wǒmen chóngxīn ānpái le shíjiān.",
+      "{m} everyone's opinions, we re-arranged the time."
+    ],
+    [
+      "{w}这个原因，会议推迟到了下周一。",
+      "{p} zhège yuányīn, huìyì tuīchí dào le xià zhōuyī.",
+      "{m} this reason, the meeting was postponed to next Monday."
+    ],
+    [
+      "{w}这类情况，医生建议多休息。",
+      "{p} zhè lèi qíngkuàng, yīshēng jiànyì duō xiūxi.",
+      "{m} this kind of situation, the doctor advises getting more rest."
+    ]
+  ],
+  "CLASSIFIER_FRAMES": [
+    [
+      "他买了三{w}。",
+      "Tā mǎi le sān {p}.",
+      "He bought three {m}."
+    ],
+    [
+      "这本书我看了两{w}。",
+      "Zhè běn shū wǒ kàn le liǎng {p}.",
+      "I read this book two {m}."
+    ],
+    [
+      "老师给我们布置了五{w}。",
+      "Lǎoshī gěi wǒmen bùzhì le wǔ {p}.",
+      "The teacher assigned us five {m}."
+    ],
+    [
+      "我们一共等了大约三{w}。",
+      "Wǒmen yígòng děng le dàyuē sān {p}.",
+      "We waited about three {m} in total."
+    ],
+    [
+      "这次旅行我一共花了三{w}。",
+      "Zhè cì lǚxíng wǒ yígòng huā le sān {p}.",
+      "I spent three {m} in total on this trip."
+    ],
+    [
+      "桌子上放着两{w}。",
+      "Zhuōzi shàng fàng zhe liǎng {p}.",
+      "Two {m} are placed on the table."
+    ],
+    [
+      "这个问题我们已经讨论了三{w}。",
+      "Zhège wèntí wǒmen yǐjīng tǎolùn le sān {p}.",
+      "We have already discussed this problem three {m}."
+    ],
+    [
+      "他们的收入比去年增加了一{w}。",
+      "Tāmen de shōurù bǐ qùnián zēngjiā le yí {p}.",
+      "Their income increased by one {m} compared to last year."
+    ],
+    [
+      "这些书一共分成了四{w}。",
+      "Zhèxiē shū yígòng fēnchéng le sì {p}.",
+      "These books were divided into four {m} in total."
+    ],
+    [
+      "我刚才只看了两{w}。",
+      "Wǒ gāngcái zhǐ kàn le liǎng {p}.",
+      "I only watched two {m} just now."
+    ],
+    [
+      "他从北京到上海一共坐了两{w}。",
+      "Tā cóng Běijīng dào Shànghǎi yígòng zuò le liǎng {p}.",
+      "He took two {m} in total from Beijing to Shanghai."
+    ],
+    [
+      "我每天坚持运动三{w}。",
+      "Wǒ měitiān jiānchí yùndòng sān {p}.",
+      "I insist on exercising three {m} every day."
+    ],
+    [
+      "这篇报告一共有十{w}。",
+      "Zhè piān bàogào yígòng yǒu shí {p}.",
+      "This report has ten {m} in total."
+    ],
+    [
+      "这一次我们少收了一{w}。",
+      "Zhè yí cì wǒmen shǎo shōu le yí {p}.",
+      "We collected one {m} less this time."
+    ],
+    [
+      "我听了这首歌上百{w}。",
+      "Wǒ tīng le zhè shǒu gē shàng bǎi {p}.",
+      "I have listened to this song over a hundred {m}."
+    ],
+    [
+      "今天我一共走了两{w}。",
+      "Jīntiān wǒ yígòng zǒu le liǎng {p}.",
+      "I walked two {m} in total today."
+    ],
+    [
+      "他们小组一共有八{w}。",
+      "Tāmen xiǎozǔ yígòng yǒu bā {p}.",
+      "Their group has eight {m} in total."
+    ],
+    [
+      "这只小猫一天要吃三{w}。",
+      "Zhè zhī xiǎomāo yì tiān yào chī sān {p}.",
+      "This little cat eats three {m} a day."
+    ],
+    [
+      "他从椅子上跳了两{w}。",
+      "Tā cóng yǐzi shàng tiào le liǎng {p}.",
+      "He jumped two {m} from the chair."
+    ],
+    [
+      "我每天要喝三{w}水。",
+      "Wǒ měitiān yào hē sān {p} shuǐ.",
+      "I need to drink three {m} of water every day."
+    ]
+  ],
+  "INTERJECTION_FRAMES": [
+    [
+      "{w}，原来是你啊！",
+      "{p}, yuánlái shì nǐ a!",
+      "{m}, it's you!"
+    ],
+    [
+      "{w}，我明白了。",
+      "{p}, wǒ míngbai le.",
+      "{m}, I understand now."
+    ],
+    [
+      "{w}，这个办法真不错！",
+      "{p}, zhège bànfǎ zhēn búcuò!",
+      "{m}, this method is really good!"
+    ],
+    [
+      "{w}，你今天怎么这么早？",
+      "{p}, nǐ jīntiān zěnme zhème zǎo?",
+      "{m}, why are you so early today?"
+    ],
+    [
+      "{w}，我们下次再聊吧。",
+      "{p}, wǒmen xià cì zài liáo ba.",
+      "{m}, let's talk again next time."
+    ],
+    [
+      "{w}，这件衣服太好看了！",
+      "{p}, zhè jiàn yīfu tài hǎokàn le!",
+      "{m}, this piece of clothing is so pretty!"
+    ],
+    [
+      "{w}，真是让我吃惊。",
+      "{p}, zhēnshi ràng wǒ chījīng.",
+      "{m}, that really surprises me."
+    ],
+    [
+      "{w}，那就这样决定吧。",
+      "{p}, nà jiù zhèyàng juédìng ba.",
+      "{m}, let's decide it this way then."
+    ],
+    [
+      "{w}，你说得有道理。",
+      "{p}, nǐ shuō de yǒu dàolǐ.",
+      "{m}, what you said makes sense."
+    ],
+    [
+      "{w}，今天天气真好！",
+      "{p}, jīntiān tiānqì zhēn hǎo!",
+      "{m}, the weather is really nice today!"
+    ],
+    [
+      "{w}，这件事交给我吧。",
+      "{p}, zhè jiàn shì jiāo gěi wǒ ba.",
+      "{m}, leave this matter to me."
+    ],
+    [
+      "{w}，时间过得真快。",
+      "{p}, shíjiān guò de zhēn kuài.",
+      "{m}, time passes so fast."
+    ],
+    [
+      "{w}，我差点儿忘了。",
+      "{p}, wǒ chàdiǎnr wàng le.",
+      "{m}, I almost forgot."
+    ],
+    [
+      "{w}，这样也挺好的。",
+      "{p}, zhèyàng yě tǐng hǎo de.",
+      "{m}, this is fine too."
+    ],
+    [
+      "{w}，你慢慢来，别着急。",
+      "{p}, nǐ mànmàn lái, bié zháojí.",
+      "{m}, take your time, don't rush."
+    ],
+    [
+      "{w}，没想到会这么顺利。",
+      "{p}, méi xiǎngdào huì zhème shùnlì.",
+      "{m}, I didn't expect it would go so smoothly."
+    ],
+    [
+      "{w}，原来是这么回事。",
+      "{p}, yuánlái shì zhème huí shì.",
+      "{m}, so that's how it is."
+    ],
+    [
+      "{w}，我可真没想到。",
+      "{p}, wǒ kě zhēn méi xiǎngdào.",
+      "{m}, I really didn't expect that."
+    ],
+    [
+      "{w}，我们马上出发吧。",
+      "{p}, wǒmen mǎshàng chūfā ba.",
+      "{m}, let's set off right away."
+    ],
+    [
+      "{w}，这真是一个好消息！",
+      "{p}, zhè zhēnshi yígè hǎo xiāoxi!",
+      "{m}, this is really good news!"
+    ]
+  ],
+  "GENERAL_FRAMES": [
+    [
+      "我们可以用“{w}”来造一个句子。",
+      "Wǒmen kěyǐ yòng “{p}” lái zào yígè jùzi.",
+      "We can use “{m}” to make a sentence."
+    ],
+    [
+      "在中文里，“{w}”很常用。",
+      "Zài Zhōngwén lǐ, “{p}” hěn chángyòng.",
+      "In Chinese, “{m}” is very commonly used."
+    ],
+    [
+      "你听懂“{w}”怎么用了吗？",
+      "Nǐ tīng dǒng “{p}” zěnme yòng le ma?",
+      "Did you understand how to use “{m}”?"
+    ],
+    [
+      "请大声朗读“{w}”这个词。",
+      "Qǐng dàshēng lǎngdú “{p}” zhège cí.",
+      "Please read the word “{m}” aloud."
+    ],
+    [
+      "老师要求我们掌握“{w}”。",
+      "Lǎoshī yāoqiú wǒmen zhǎngwò “{p}”.",
+      "The teacher asked us to master “{m}”."
+    ],
+    [
+      "练习写作的时候可以加上“{w}”。",
+      "Liànxí xiězuò de shíhou kěyǐ jiāshàng “{p}”.",
+      "You can add “{m}” when practicing writing."
+    ],
+    [
+      "这个词“{w}”出现在 HSK 4 级里。",
+      "Zhège cí “{p}” chūxiàn zài HSK sì jí lǐ.",
+      "The word “{m}” appears in HSK Level 4."
+    ],
+    [
+      "多听几次，就会熟悉“{w}”。",
+      "Duō tīng jǐ cì, jiù huì shúxī “{p}”.",
+      "Listen a few more times and you'll get familiar with “{m}”."
+    ],
+    [
+      "昨天复习时我又看到了“{w}”。",
+      "Zuótiān fùxí shí wǒ yòu kàndào le “{p}”.",
+      "When reviewing yesterday I saw “{m}” again."
+    ],
+    [
+      "你能解释一下“{w}”的意思吗？",
+      "Nǐ néng jiěshì yíxià “{p}” de yìsi ma?",
+      "Can you explain the meaning of “{m}”?"
+    ]
+  ]
+}

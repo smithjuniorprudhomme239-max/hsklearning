@@ -1,0 +1,56 @@
+{
+  "专门": [
+    ["他是专门来帮我们解决这个问题的。", "Tā shì zhuānmén lái bāng wǒmen jiějué zhège wèntí de.", "He came specially to help us solve this problem."],
+    ["我专门为孩子做了一顿好吃的。", "Wǒ zhuānmén wèi háizi zuò le yí dùn hǎochī de.", "I specially made a nice meal for the child."],
+    ["这本书是专门介绍中国历史的。", "Zhè běn shū shì zhuānmén jièshào Zhōngguó lìshǐ de.", "This book is specially to introduce Chinese history."],
+    ["我们专门请了一位老师来讲课。", "Wǒmen zhuānmén qǐng le yí wèi lǎoshī lái jiǎngkè.", "We specially invited a teacher to give a lecture."]
+  ],
+  "自然": [
+    ["这篇作文写得很自然。", "Zhè piān zuòwén xiě de hěn zìrán.", "This essay is written very naturally."],
+    ["我们应该保护自然环境。", "Wǒmen yīnggāi bǎohù zìrán huánjìng.", "We should protect the natural environment."],
+    ["他第一次表演，动作自然，大家都很喜欢。", "Tā dì yī cì biǎoyǎn, dòngzuò zìrán, dàjiā dōu hěn xǐhuan.", "It was his first performance, and his movements were natural; everyone liked it."],
+    ["努力学习，成绩自然会提高。", "Nǔlì xuéxí, chéngjì zìrán huì tígāo.", "Work hard, and your grades will naturally improve."]
+  ],
+  "此次": [
+    ["此次比赛吸引了很多观众。", "Cǐcì bǐsài xīyǐn le hěn duō guānzhòng.", "This match attracted a lot of spectators."],
+    ["我们此次旅行一共去了五个城市。", "Wǒmen cǐcì lǚxíng yígòng qù le wǔ gè chéngshì.", "On this trip we visited five cities in total."],
+    ["此次活动的目的是帮助有需要的人。", "Cǐcì huódòng de mùdì shì bāngzhù yǒu xūyào de rén.", "The purpose of this activity is to help those in need."],
+    ["他此次的表现让大家都很满意。", "Tā cǐcì de biǎoxiàn ràng dàjiā dōu hěn mǎnyì.", "His performance this time made everyone satisfied."]
+  ],
+  "能否": [
+    ["你能否帮我一个忙？", "Nǐ néngfǒu bāng wǒ yí gè máng?", "Can you do me a favor?"],
+    ["他能否成功，还需要看他的努力。", "Tā néngfǒu chénggōng, hái xūyào kàn tā de nǔlì.", "Whether he can succeed still depends on his efforts."],
+    ["我们还不确定能否按时完成。", "Wǒmen hái bù quèdìng néngfǒu ànshí wánchéng.", "We are still not sure whether we can finish on time."],
+    ["这个计划能否实现，还要看大家的支持。", "Zhège jìhuà néngfǒu shíxiàn, hái yào kàn dàjiā de zhīchí.", "Whether this plan can be realized still depends on everyone’s support."]
+  ],
+  "零下": [
+    ["今天的温度是零下十度。", "Jīntiān de wēndù shì língxià shí dù.", "Today’s temperature is ten degrees below zero."],
+    ["北方的冬天常常在零下。", "Běifāng de dōngtiān chángcháng zài língxià.", "Winter in the north is often below zero."],
+    ["零下二三十度的时候，最好不要出门。", "Língxià èr sān shí dù de shíhou, zuìhǎo bú yào chūmén.", "When it is twenty or thirty below zero, it is best not to go out."],
+    ["零下几度的天气，河水都结冰了。", "Língxià jǐ dù de tiānqì, héshuǐ dōu jiébīng le.", "In weather several degrees below zero, the river water has frozen."]
+  ],
+  "此次": [
+    ["此次比赛吸引了很多观众。", "Cǐcì bǐsài xīyǐn le hěn duō guānzhòng.", "This match attracted a lot of spectators."],
+    ["我们此次旅行一共去了五个城市。", "Wǒmen cǐcì lǚxíng yígòng qù le wǔ gè chéngshì.", "On this trip we visited five cities in total."],
+    ["此次活动的目的是帮助有需要的人。", "Cǐcì huódòng de mùdì shì bāngzhù yǒu xūyào de rén.", "The purpose of this activity is to help those in need."],
+    ["他此次的表现让大家都很满意。", "Tā cǐcì de biǎoxiàn ràng dàjiā dōu hěn mǎnyì.", "His performance this time made everyone satisfied."]
+  ],
+  "相反": [
+    ["他的想法和我的完全相反。", "Tā de xiǎngfǎ hé wǒ de wánquán xiāngfǎn.", "His idea is completely opposite to mine."],
+    ["天气并没有变冷，相反，变得更暖和了。", "Tiānqì bìng méiyǒu biàn lěng, xiāngfǎn, biàn de gèng nuǎnhuo le.", "The weather did not get colder; on the contrary, it became warmer."],
+    ["他不但没有生气，相反还笑了起来。", "Tā búdàn méiyǒu shēngqì, xiāngfǎn hái xiào le qǐlái.", "He not only did not get angry, on the contrary he started laughing."],
+    ["相反的方向才是对的。", "Xiāngfǎn de fāngxiàng cái shì duì de.", "The opposite direction is the right one."]
+  ],
+  "要是": [
+    ["要是下雨了，我们就不去了。", "Yàoshi xiàyǔ le, wǒmen jiù bú qù le.", "If it rains, we will not go."],
+    ["要是你有时间，就来我家坐坐吧。", "Yàoshi nǐ yǒu shíjiān, jiù lái wǒ jiā zuòzuo ba.", "If you have time, come to my home for a visit."],
+    ["要是我早知道就好了。", "Yàoshi wǒ zǎo zhīdào jiù hǎo le.", "If only I had known earlier."],
+    ["要是没有你的帮助，我真不知道怎么办。", "Yàoshi méiyǒu nǐ de bāngzhù, wǒ zhēn bù zhīdào zěnme bàn.", "If it were not for your help, I really do not know what to do."]
+  ],
+  "赶紧": [
+    ["时间不早了，赶紧出发吧。", "Shíjiān bù zǎo le, gǎnjǐn chūfā ba.", "It is getting late; hurry up and set off."],
+    ["下雨了，赶紧收衣服吧。", "Xiàyǔ le, gǎnjǐn shōu yīfu ba.", "It is raining; hurry up and bring in the clothes."],
+    ["他赶紧跑过去扶老人。", "Tā gǎnjǐn pǎo guòqù fú lǎorén.", "He hurried over to help the old person."],
+    ["看到老师进来，大家赶紧坐好。", "Kàndào lǎoshī jìnlái, dàjiā gǎnjǐn zuò hǎo.", "Seeing the teacher come in, everyone hurried to sit properly."]
+  ]
+}

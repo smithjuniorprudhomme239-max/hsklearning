@@ -1,0 +1,74 @@
+{
+  "而": [
+    ["他个子不高，而成绩却很优秀。", "Tā gèzi bù gāo, ér chéngjì què hěn yōuxiù.", "He is not tall, but his grades are excellent."],
+    ["这不是我的错，而是他的错。", "Zhè bú shì wǒ de cuò, ér shì tā de cuò.", "This is not my fault, but his fault."],
+    ["我们是为了帮助他，而不是批评他。", "Wǒmen shì wèile bāngzhù tā, ér bú shì pīpíng tā.", "We did it to help him, not to criticize him."],
+    ["他一边看书，一边喝茶，而我在听音乐。", "Tā yìbiān kànshū, yìbiān hēchá, ér wǒ zài tīng yīnyuè.", "He was reading and drinking tea, while I was listening to music."]
+  ],
+  "赶紧": [
+    ["时间不早了，赶紧出发吧。", "Shíjiān bù zǎo le, gǎnjǐn chūfā ba.", "It is getting late; hurry up and set off."],
+    ["下雨了，赶紧收衣服吧。", "Xiàyǔ le, gǎnjǐn shōu yīfu ba.", "It is raining; hurry up and bring in the clothes."],
+    ["他赶紧跑过去扶老人。", "Tā gǎnjǐn pǎo guòqù fú lǎorén.", "He hurried over to help the old person."],
+    ["看到老师进来，大家赶紧坐好。", "Kàndào lǎoshī jìnlái, dàjiā gǎnjǐn zuò hǎo.", "Seeing the teacher come in, everyone hurried to sit properly."]
+  ],
+  "赶快": [
+    ["请你赶快把这个消息告诉他。", "Qǐng nǐ gǎnkuài bǎ zhège xiāoxi gàosu tā.", "Please quickly tell him this news."],
+    ["天要下雨了，我们赶快回家吧。", "Tiān yào xiàyǔ le, wǒmen gǎnkuài huí jiā ba.", "It is going to rain; let us hurry home."],
+    ["电影马上开始了，赶快进去吧。", "Diànyǐng mǎshàng kāishǐ le, gǎnkuài jìnqù ba.", "The movie is about to start; hurry in."],
+    ["你必须赶快做决定。", "Nǐ bìxū gǎnkuài zuò juédìng.", "You must make a decision quickly."]
+  ],
+  "更加": [
+    ["经过努力，他的成绩更加优秀了。", "Jīngguò nǔlì, tā de chéngjì gèngjiā yōuxiù le.", "Through hard work, his grades became even better."],
+    ["随着年龄的增长，他变得更加成熟。", "Suízhe niánlíng de zēngzhǎng, tā biàn de gèngjiā chéngshú.", "As he grows older, he has become even more mature."],
+    ["这样做会使问题更加复杂。", "Zhèyàng zuò huì shǐ wèntí gèngjiā fùzá.", "Doing this will make the problem even more complicated."],
+    ["今天的天气比昨天更加寒冷。", "Jīntiān de tiānqì bǐ zuótiān gèngjiā hánlěng.", "Today’s weather is even colder than yesterday’s."]
+  ],
+  "共": [
+    ["这次活动共有五十人参加。", "Zhè cì huódòng gòng yǒu wǔshí rén cānjiā.", "Fifty people in total participated in this activity."],
+    ["我们班共有三十个学生。", "Wǒmen bān gòng yǒu sānshí gè xuésheng.", "Our class has thirty students in total."],
+    ["这本词典共收录了一万个词。", "Zhè běn cídiǎn gòng shōulù le yí wàn gè cí.", "This dictionary contains ten thousand words in total."],
+    ["从家到公司共五公里。", "Cóng jiā dào gōngsī gòng wǔ gōnglǐ.", "It is five kilometers in total from home to the company."]
+  ],
+  "故意": [
+    ["他故意不说，就是想看你的反应。", "Tā gùyì bù shuō, jiù shì xiǎng kàn nǐ de fǎnyìng.", "He deliberately did not say, just to see your reaction."],
+    ["我不是故意的，请你原谅。", "Wǒ bú shì gùyì de, qǐng nǐ yuánliàng.", "I did not do it on purpose; please forgive me."],
+    ["他故意把声音说得很大。", "Tā gùyì bǎ shēngyīn shuō de hěn dà.", "He deliberately spoke in a very loud voice."],
+    ["别故意为难别人。", "Bié gùyì wéinán biérén.", "Do not deliberately make things difficult for others."]
+  ],
+  "好好": [
+    ["你应该好好休息一下。", "Nǐ yīnggāi hǎohāo xiūxi yíxià.", "You should rest well."],
+    ["这件事我们得好好商量商量。", "Zhè jiàn shì wǒmen děi hǎohāo shāngliang shāngliang.", "We have to discuss this matter thoroughly."],
+    ["请你好好照顾自己。", "Qǐng nǐ hǎohāo zhàogù zìjǐ.", "Please take good care of yourself."],
+    ["他好好地反省了自己。", "Tā hǎohāo de fǎnxǐng le zìjǐ.", "He reflected on himself well."]
+  ],
+  "忽然": [
+    ["天忽然下起了大雨。", "Tiān hūrán xià qǐ le dàyǔ.", "It suddenly started to rain heavily."],
+    ["他忽然想起自己忘了带钥匙。", "Tā hūrán xiǎngqǐ zìjǐ wàng le dài yàoshi.", "He suddenly remembered that he forgot to bring his keys."],
+    ["我忽然明白了他说的话。", "Wǒ hūrán míngbai le tā shuō de huà.", "I suddenly understood what he said."],
+    ["路上忽然出现了一辆车。", "Lùshang hūrán chūxiàn le yí liàng chē.", "A car suddenly appeared on the road."]
+  ],
+  "互相": [
+    ["我们应该互相帮助。", "Wǒmen yīnggāi hùxiāng bāngzhù.", "We should help each other."],
+    ["他们互相看了一眼，就笑了起来。", "Tāmen hùxiāng kàn le yì yǎn, jiù xiào le qǐlái.", "They looked at each other once, then started laughing."],
+    ["这两个城市互相离得很远。", "Zhè liǎng gè chéngshì hùxiāng lí de hěn yuǎn.", "These two cities are far apart from each other."],
+    ["虽然意见不同，他们还是互相理解。", "Suīrán yìjiàn bùtóng, tāmen háishi hùxiāng lǐjiě.", "Although they had different opinions, they still understood each other."]
+  ],
+  "既": [
+    ["这个办法既简单又有效。", "Zhège bànfǎ jì jiǎndān yòu yǒuxiào.", "This method is both simple and effective."],
+    ["他既会做饭，又会打扫房间。", "Tā jì huì zuòfàn, yòu huì dǎsǎo fángjiān.", "He can both cook and clean the room."],
+    ["这家店的东西既便宜又好吃。", "Zhè jiā diàn de dōngxi jì piányi yòu hǎochī.", "The things in this shop are both cheap and tasty."],
+    ["她既紧张又兴奋。", "Tā jì jǐnzhāng yòu xīngfèn.", "She is both nervous and excited."]
+  ],
+  "仅仅": [
+    ["这仅仅是个开始。", "Zhè jǐnjǐn shì gè kāishǐ.", "This is just the beginning."],
+    ["他仅仅用了一个小时就完成了作业。", "Tā jǐnjǐn yòng le yígè xiǎoshí jiù wánchéng le zuòyè.", "He finished the homework in just one hour."],
+    ["这仅仅是误会，没什么大不了的。", "Zhè jǐnjǐn shì wùhuì, méi shénme dà bu liǎo de.", "This is just a misunderstanding; it is nothing serious."],
+    ["成功不仅仅靠运气。", "Chénggōng bù jǐnjǐn kào yùnqi.", "Success does not rely on luck alone."]
+  ],
+  "竟然": [
+    ["他竟然一个人完成了这项任务。", "Tā jìngrán yígè rén wánchéng le zhè xiàng rènwu.", "He unexpectedly completed this task all by himself."],
+    ["这么难的题，他竟然做出来了。", "Zhème nán de tí, tā jìngrán zuò chūlái le.", "Such a hard question, and he unexpectedly solved it."],
+    ["我们竟然在街上遇到了他。", "Wǒmen jìngrán zài jiē shàng yùdào le tā.", "We unexpectedly ran into him on the street."],
+    ["他竟然不知道这件事。", "Tā jìngrán bù zhīdào zhè jiàn shì.", "He unexpectedly did not know about this."]
+  ]
+}

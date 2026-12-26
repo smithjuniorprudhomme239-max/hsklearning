@@ -1,0 +1,80 @@
+{
+  "本来": [
+    ["我本来想去的，后来有事没去。", "Wǒ běnlái xiǎng qù de, hòulái yǒu shì méi qù.", "I originally wanted to go, but later something came up so I did not go."],
+    ["他本来不是这样的。", "Tā běnlái bú shì zhèyàng de.", "He was not originally like this."],
+    ["本来以为很难，其实很简单。", "Běnlái yǐwéi hěn nán, qíshí hěn jiǎndān.", "I originally thought it was hard, but it is actually very simple."],
+    ["这本书本来很便宜，现在涨价了。", "Zhè běn shū běnlái hěn piányi, xiànzài zhǎngjià le.", "This book was originally very cheap, but the price has gone up now."]
+  ],
+  "并且": [
+    ["他学习认真，并且非常乐于助人。", "Tā xuéxí rènzhēn, bìngqiě fēicháng lèyú zhùrén.", "He studies seriously, and is also very willing to help others."],
+    ["这家店的服务很好，并且价格也公道。", "Zhè jiā diàn de fúwù hěn hǎo, bìngqiě jiàgé yě gōngdào.", "This shop has good service, and the prices are fair too."],
+    ["他不但答应了，并且马上就做了。", "Tā búdàn dāying le, bìngqiě mǎshàng jiù zuò le.", "He not only agreed, but also did it right away."],
+    ["我们应该认真工作，并且注意休息。", "Wǒmen yīnggāi rènzhēn gōngzuò, bìngqiě zhùyì xiūxi.", "We should work seriously, and also pay attention to rest."]
+  ],
+  "不必": [
+    ["这件事你不必担心。", "Zhè jiàn shì nǐ búbì dānxīn.", "You do not need to worry about this."],
+    ["你不必这么客气，大家都是朋友。", "Nǐ búbì zhème kèqi, dàjiā dōu shì péngyou.", "You do not need to be so polite; everyone is a friend."],
+    ["你不必每天都来，周末可以休息。", "Nǐ búbì měitiān dōu lái, zhōumò kěyǐ xiūxi.", "You do not need to come every day; you can rest on weekends."],
+    ["既然已经决定了，就不必再说了。", "Jìrán yǐjīng juédìng le, jiù búbì zài shuō le.", "Since it is already decided, there is no need to say more."]
+  ],
+  "不断": [
+    ["他不断努力，终于成功了。", "Tā búduàn nǔlì, zhōngyú chénggōng le.", "He kept making continuous efforts and finally succeeded."],
+    ["随着时代的发展，技术不断进步。", "Suízhe shídài de fāzhǎn, jìshù búduàn jìnbù.", "With the development of the times, technology keeps progressing."],
+    ["他不断地重复这句话，大家都记住了。", "Tā búduàn de chóngfù zhè jù huà, dàjiā dōu jìzhù le.", "He kept repeating this sentence, so everyone remembered it."],
+    ["我们需要不断学习新的知识。", "Wǒmen xūyào búduàn xuéxí xīn de zhīshi.", "We need to keep learning new knowledge."]
+  ],
+  "不够": [
+    ["这些钱恐怕不够。", "Zhèxiē qián kǒngpà bú gòu.", "I am afraid this money is not enough."],
+    ["他觉得自己的能力还不够。", "Tā juéde zìjǐ de nénglì hái bú gòu.", "He feels his ability is still not enough."],
+    ["时间不够了，我们得加快速度。", "Shíjiān bú gòu le, wǒmen děi jiākuài sùdù.", "There is not enough time; we have to speed up."],
+    ["你的答案不够清楚。", "Nǐ de dá’àn bú gòu qīngchu.", "Your answer is not clear enough."]
+  ],
+  "不论": [
+    ["不论天气怎么样，他每天都去跑步。", "Búlùn tiānqì zěnmeyàng, tā měitiān dōu qù pǎobù.", "No matter how the weather is, he goes running every day."],
+    ["不论多忙，他都会按时吃饭。", "Búlùn duō máng, tā dōu huì ànshí chīfàn.", "No matter how busy, he will eat on time."],
+    ["不论结果如何，我们都要试一试。", "Búlùn jiéguǒ rúhé, wǒmen dōu yào shì yí shì.", "No matter what the result is, we all want to give it a try."],
+    ["不论是谁，都应该遵守规定。", "Búlùn shì shéi, dōu yīnggāi zūnshǒu guīdìng.", "No matter who it is, everyone should follow the rules."]
+  ],
+  "差点儿": [
+    ["我差点儿就迟到了。", "Wǒ chàdiǎnr jiù chídào le.", "I almost was late."],
+    ["他差点儿把钥匙丢了。", "Tā chàdiǎnr bǎ yàoshi diū le.", "He almost lost the keys."],
+    ["我差点儿忘了这件事。", "Wǒ chàdiǎnr wàng le zhè jiàn shì.", "I almost forgot this matter."],
+    ["车差点儿撞到路人。", "Chē chàdiǎnr zhuàng dào lùrén.", "The car almost hit a passerby."]
+  ],
+  "重新": [
+    ["这个句子写得不好，请重新写一遍。", "Zhège jùzi xiě de bù hǎo, qǐng chóngxīn xiě yí biàn.", "This sentence is not well written; please write it again."],
+    ["我们需要重新考虑这个问题。", "Wǒmen xūyào chóngxīn kǎolǜ zhège wèntí.", "We need to reconsider this problem."],
+    ["他把家具重新摆放了一下。", "Tā bǎ jiājù chóngxīn bǎifàng le yíxià.", "He rearranged the furniture."],
+    ["考试没通过，他只好重新准备。", "Kǎoshì méi tōngguò, tā zhǐhǎo chóngxīn zhǔnbèi.", "He did not pass the exam, so he had to prepare again."]
+  ],
+  "从来": [
+    ["我从来没有去过北京。", "Wǒ cónglái méiyǒu qù guo Běijīng.", "I have never been to Beijing."],
+    ["他从来不迟到。", "Tā cónglái bù chídào.", "He is never late."],
+    ["这家店从来不打折。", "Zhè jiā diàn cónglái bù dǎzhé.", "This shop never gives discounts."],
+    ["妈妈从来不允许我们多吃糖。", "Māma cónglái bù yǔnxǔ wǒmen duō chī táng.", "Mom never allows us to eat too much sugar."]
+  ],
+  "从中": [
+    ["这次活动让我们从中学会了很多。", "Zhè cì huódòng ràng wǒmen cóngzhōng xuéhuì le hěn duō.", "This activity let us learn a lot from it."],
+    ["我们可以从中吸取教训。", "Wǒmen kěyǐ cóngzhōng xīqǔ jiàoxun.", "We can learn a lesson from it."],
+    ["你可以从中选择一本喜欢的书。", "Nǐ kěyǐ cóngzhōng xuǎnzé yì běn xǐhuan de shū.", "You can choose a book you like from among them."],
+    ["从中可以看出他很有经验。", "Cóngzhōng kěyǐ kànchū tā hěn yǒu jīngyàn.", "From this one can see that he is very experienced."]
+  ],
+  "大大": [
+    ["这个方法大大提高了工作效率。", "Zhège fāngfǎ dàdà tígāo le gōngzuò xiàolǜ.", "This method greatly improved work efficiency."],
+    ["他的成绩大大超过了去年。", "Tā de chéngjì dàdà chāoguò le qùnián.", "His grades greatly exceeded last year’s."],
+    ["这次活动大大增强了两国的友谊。", "Zhè cì huódòng dàdà zēngqiáng le liǎng guó de yǒuyì.", "This event greatly strengthened friendship between the two countries."],
+    ["新政策大大改善了居民的生活。", "Xīn zhèngcè dàdà gǎishàn le jūmín de shēnghuó.", "The new policy greatly improved the residents’ lives."]
+  ],
+  "大约": [
+    ["从家到学校大约需要二十分钟。", "Cóng jiā dào xuéxiào dàyuē xūyào èrshí fēnzhōng.", "It takes about twenty minutes from home to school."],
+    ["这个房间大约有三十平方米。", "Zhège fángjiān dàyuē yǒu sānshí píngfāngmǐ.", "This room is about thirty square meters."],
+    ["我们大约等了半个小时。", "Wǒmen dàyuē děng le bàn gè xiǎoshí.", "We waited about half an hour."],
+    ["参加活动的人大约有一百个。", "Cānjiā huódòng de rén dàyuē yǒu yìbǎi gè.", "About one hundred people participated in the activity."]
+  ],
+  "多么": [
+    ["今天的天气多么好啊！", "Jīntiān de tiānqì duōme hǎo a!", "How nice the weather is today!"],
+    ["她多么希望自己能成功啊！", "Tā duōme xīwàng zìjǐ néng chénggōng a!", "How much she hopes she can succeed!"],
+    ["这件事多么重要，你知道吗？", "Zhè jiàn shì duōme zhòngyào, nǐ zhīdào ma?", "Do you know how important this matter is?"],
+    ["多么美的风景啊！", "Duōme měi de fēngjǐng a!", "What beautiful scenery!"]
+  ]
+}

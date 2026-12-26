@@ -1,0 +1,68 @@
+{
+  "是否": [
+    ["我不确定他是否会来。", "Wǒ bú quèdìng tā shìfǒu huì lái.", "I am not sure whether he will come."],
+    ["请你告诉我这样做是否合适。", "Qǐng nǐ gàosu wǒ zhèyàng zuò shìfǒu héshì.", "Please tell me whether doing this is appropriate."],
+    ["我不知道这个办法是否有效。", "Wǒ bù zhīdào zhège bànfǎ shìfǒu yǒuxiào.", "I do not know whether this method is effective."],
+    ["我们还在讨论是否要参加这次活动。", "Wǒmen hái zài tǎolùn shìfǒu yào cānjiā zhè cì huódòng.", "We are still discussing whether to join this activity."]
+  ],
+  "首先": [
+    ["首先，我要谢谢大家的帮助。", "Shǒuxiān, wǒ yào xièxie dàjiā de bāngzhù.", "First of all, I want to thank everyone for their help."],
+    ["做这件事，首先要做好准备。", "Zuò zhè jiàn shì, shǒuxiān yào zuò hǎo zhǔnbèi.", "To do this, first of all you must prepare well."],
+    ["首先我们讨论一下时间安排。", "Shǒuxiān wǒmen tǎolùn yíxià shíjiān ānpái.", "First let us discuss the time arrangement."],
+    ["首先他自己要先做到，才能要求别人。", "Shǒuxiān tā zìjǐ yào xiān zuò dào, cái néng yāoqiú biérén.", "First he himself must do it, then he can ask others."]
+  ],
+  "顺便": [
+    ["我去超市的时候，顺便买了点儿水果。", "Wǒ qù chāoshì de shíhou, shùnbiàn mǎi le diǎnr shuǐguǒ.", "When I went to the supermarket, I conveniently bought some fruit."],
+    ["你回来的时候，顺便帮我带杯咖啡吧。", "Nǐ huílái de shíhou, shùnbiàn bāng wǒ dài bēi kāfēi ba.", "When you come back, please bring me a cup of coffee on the way."],
+    ["我们可以顺便去看看老师。", "Wǒmen kěyǐ shùnbiàn qù kànkan lǎoshī.", "We can conveniently go visit the teacher while at it."],
+    ["这次旅行顺便把行李拿回来。", "Zhè cì lǚxíng shùnbiàn bǎ xíngli ná huílái.", "This trip will also bring the luggage back while at it."]
+  ],
+  "往往": [
+    ["成功的人往往付出了很多努力。", "Chénggōng de rén wǎngwǎng fùchū le hěn duō nǔlì.", "Successful people often have put in a lot of effort."],
+    ["这样的问题往往很难回答。", "Zhèyàng de wèntí wǎngwǎng hěn nán huídá.", "Such questions are often very hard to answer."],
+    ["他往往一大早就起床了。", "Tā wǎngwǎng yí dàzǎo jiù qǐchuáng le.", "He often gets up early in the morning."],
+    ["雨后的空气往往特别新鲜。", "Yǔ hòu de kōngqì wǎngwǎng tèbié xīnxiān.", "The air after rain is often especially fresh."]
+  ],
+  "也许": [
+    ["他也许今天会来。", "Tā yěxǔ jīntiān huì lái.", "Maybe he will come today."],
+    ["也许明天会下雨。", "Yěxǔ míngtiān huì xiàyǔ.", "Maybe it will rain tomorrow."],
+    ["这件事也许还有别的办法。", "Zhè jiàn shì yěxǔ hái yǒu biéde bànfǎ.", "Maybe there is another way for this matter."],
+    ["也许他在开玩笑，别当真。", "Yěxǔ tā zài kāi wánxiào, bié dāngzhēn.", "Maybe he is joking; do not take it seriously."]
+  ],
+  "永远": [
+    ["我会永远记住这一天。", "Wǒ huì yǒngyuǎn jìzhù zhè yì tiān.", "I will always remember this day."],
+    ["父母对我们的爱永远不变。", "Fùmǔ duì wǒmen de ài yǒngyuǎn bú biàn.", "Parents’ love for us never changes."],
+    ["这份友谊会永远留在我们心里。", "Zhè fèn yǒuyì huì yǒngyuǎn liú zài wǒmen xīnli.", "This friendship will stay in our hearts forever."],
+    ["我们永远不会忘记你的帮助。", "Wǒmen yǒngyuǎn bú huì wàngjì nǐ de bāngzhù.", "We will never forget your help."]
+  ],
+  "尤其": [
+    ["我喜欢看中国电影，尤其是喜剧片。", "Wǒ xǐhuan kàn Zhōngguó diànyǐng, yóuqí shì xǐjùpiàn.", "I like watching Chinese movies, especially comedies."],
+    ["这个季节的天气很干燥，尤其是北方。", "Zhège jìjié de tiānqì hěn gānzào, yóuqí shì běifāng.", "The weather this season is very dry, especially in the north."],
+    ["孩子们都很喜欢这位老师，尤其是他的课。", "Háizimen dōu hěn xǐhuan zhè wèi lǎoshī, yóuqí shì tā de kè.", "The children all like this teacher, especially his classes."],
+    ["运动对我们的身体很有好处，尤其是游泳。", "Yùndòng duì wǒmen de shēntǐ hěn yǒu hǎochu, yóuqí shì yóuyǒng.", "Exercise is very good for our health, especially swimming."]
+  ],
+  "原来": [
+    ["原来这个问题的答案这么简单。", "Yuánlái zhège wèntí de dá’àn zhème jiǎndān.", "It turns out the answer to this question is so simple."],
+    ["原来是你啊，我还以为是别人呢。", "Yuánlái shì nǐ a, wǒ hái yǐwéi shì biérén ne.", "So it was you; I thought it was someone else."],
+    ["原来这里是一家小店，现在变成超市了。", "Yuánlái zhèlǐ shì yì jiā xiǎodiàn, xiànzài biànchéng chāoshì le.", "This place used to be a small shop; now it has become a supermarket."],
+    ["原来他不是不想去，而是没时间。", "Yuánlái tā bú shì bù xiǎng qù, ér shì méi shíjiān.", "It turns out he did not not want to go, but had no time."]
+  ],
+  "再次": [
+    ["他再次向大家表示了感谢。", "Tā zàicì xiàng dàjiā biǎoshì le gǎnxiè.", "He once again expressed thanks to everyone."],
+    ["这个节目将在周五再次播出。", "Zhège jiémù jiāng zài zhōuwǔ zàicì bōchū.", "This program will be broadcast again on Friday."],
+    ["我们决定再次讨论这个问题。", "Wǒmen juédìng zàicì tǎolùn zhège wèntí.", "We decided to discuss this problem once again."],
+    ["失败之后，他再次站了起来。", "Shībài zhīhòu, tā zàicì zhàn le qǐlái.", "After failing, he stood up again."]
+  ],
+  "只好": [
+    ["下雨了，我们只好取消这次活动。", "Xiàyǔ le, wǒmen zhǐhǎo qǔxiāo zhè cì huódòng.", "It rained, so we had no choice but to cancel this activity."],
+    ["由于没有车，他只好走路回家。", "Yóuyú méiyǒu chē, tā zhǐhǎo zǒulù huí jiā.", "Since there was no car, he had no choice but to walk home."],
+    ["时间来不及了，我只好打车去。", "Shíjiān láibují le, wǒ zhǐhǎo dǎchē qù.", "There was not enough time, so I had no choice but to take a taxi."],
+    ["没有别的办法，我们只好等下次了。", "Méiyǒu biéde bànfǎ, wǒmen zhǐhǎo děng xià cì le.", "There was no other way; we had no choice but to wait for next time."]
+  ],
+  "至少": [
+    ["这个工作至少需要三天时间。", "Zhège gōngzuò zhìshǎo xūyào sān tiān shíjiān.", "This job needs at least three days."],
+    ["他至少有一米八高。", "Tā zhìshǎo yǒu yì mǐ bā gāo.", "He is at least 1.8 meters tall."],
+    ["这次活动至少需要二十个人。", "Zhè cì huódòng zhìshǎo xūyào èrshí gè rén.", "This activity needs at least twenty people."],
+    ["每天至少运动半个小时对身体好。", "Měitiān zhìshǎo yùndòng bàn gè xiǎoshí duì shēntǐ hǎo.", "Exercising at least half an hour every day is good for your health."]
+  ]
+}

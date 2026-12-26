@@ -1,0 +1,74 @@
+{
+  "各": [
+    ["各国都有自己的传统习惯。", "Gè guó dōu yǒu zìjǐ de chuántǒng xíguàn.", "Each country has its own traditional customs."],
+    ["各位同学请安静一下。", "Gèwèi tóngxué qǐng ānjìng yíxià.", "Dear students, please be quiet for a moment."],
+    ["请各位按时到会议室。", "Qǐng gèwèi ànshí dào huìyìshì.", "Please everyone arrive at the meeting room on time."],
+    ["这个地方各有各的特色。", "Zhège dìfang gè yǒu gè de tèsè.", "Each place has its own characteristics."]
+  ],
+  "各个": [
+    ["各个小组都要派人参加。", "Gègè xiǎozǔ dōu yào pài rén cānjiā.", "Each group must send someone to participate."],
+    ["各个国家的情况不一样。", "Gègè guójiā de qíngkuàng bù yíyàng.", "The situations of each country are different."],
+    ["我们需要了解各个方面的信息。", "Wǒmen xūyào liǎojiě gègè fāngmiàn de xìnxī.", "We need to understand information from all aspects."],
+    ["各个部门要互相配合。", "Gègè bùmén yào hùxiāng pèihé.", "Each department should cooperate with each other."]
+  ],
+  "够": [
+    ["这些钱够不够？", "Zhèxiē qián gòu bú gòu?", "Is this money enough or not?"],
+    ["时间够了，我们开始吧。", "Shíjiān gòu le, wǒmen kāishǐ ba.", "Time is enough; let's start."],
+    ["这个房间够大了。", "Zhège fángjiān gòu dà le.", "This room is big enough."],
+    ["我一个人就足够了。", "Wǒ yígè rén jiù zúgòu le.", "I alone am enough."]
+  ],
+  "光": [
+    ["太阳的光照进了房间。", "Tàiyáng de guāng zhào jìn le fángjiān.", "The sunlight shone into the room."],
+    ["别光吃菜，也要多吃点儿饭。", "Bié guāng chī cài, yě yào duō chī diǎnr fàn.", "Don't just eat vegetables; eat more rice too."],
+    ["他只穿了一件衬衫，光着脚。", "Tā zhǐ chuān le yí jiàn chènshān, guāng zhe jiǎo.", "He only wore a shirt and was barefoot."],
+    ["我们不能光说不做。", "Wǒmen bù néng guāng shuō bú zuò.", "We cannot just talk without doing."]
+  ],
+  "空": [
+    ["这个房间空着，没人住。", "Zhège fángjiān kòng zhe, méi rén zhù.", "This room is empty; no one lives here."],
+    ["他把时间都空出来陪家人。", "Tā bǎ shíjiān dōu kòng chūlái péi jiārén.", "He made time to spend with his family."],
+    ["请把箱子空出来。", "Qǐng bǎ xiāngzi kòng chūlái.", "Please empty the box."],
+    ["他的位子一直是空的。", "Tā de wèizi yìzhí shì kōng de.", "His seat is always empty."]
+  ],
+  "实在": [
+    ["他这个人很实在，从不骗人。", "Tā zhège rén hěn shízai, cóngbù piàn rén.", "He is a very honest person and never deceives others."],
+    ["我实在太累了，得休息一下。", "Wǒ shízài tài lèi le, děi xiūxi yíxià.", "I am really too tired; I have to rest."],
+    ["这道题实在太难了。", "Zhè dào tí shízài tài nán le.", "This question is really too difficult."],
+    ["他待朋友实在，大家都信得过。", "Tā dài péngyou shízai, dàjiā dōu xìndéguò.", "He treats friends sincerely; everyone trusts him."]
+  ],
+  "完全": [
+    ["我完全同意你的看法。", "Wǒ wánquán tóngyì nǐ de kànfǎ.", "I completely agree with your view."],
+    ["这件事完全是我的错。", "Zhè jiàn shì wánquán shì wǒ de cuò.", "This matter is completely my fault."],
+    ["这个问题已经完全解决了。", "Zhège wèntí yǐjīng wánquán jiějué le.", "This problem has been completely solved."],
+    ["他完全没有想到会这样。", "Tā wánquán méiyǒu xiǎngdào huì zhèyàng.", "He never expected it would be like this."]
+  ],
+  "真正": [
+    ["这才是真正的朋友。", "Zhè cái shì zhēnzhèng de péngyou.", "This is a true friend."],
+    ["我想真正了解一下中国文化。", "Wǒ xiǎng zhēnzhèng liǎojiě yíxià Zhōngguó wénhuà.", "I want to truly understand Chinese culture."],
+    ["他真正喜欢的是音乐，不是钱。", "Tā zhēnzhèng xǐhuan de shì yīnyuè, bú shì qián.", "What he truly likes is music, not money."],
+    ["这个问题真正的原因还不清楚。", "Zhège wèntí zhēnzhèng de yuányīn hái bù qīngchu.", "The real reason for this problem is still unclear."]
+  ],
+  "及时": [
+    ["多亏你及时提醒，我才没有迟到。", "Duōkuī nǐ jíshí tíxǐng, wǒ cái méiyǒu chídào.", "Thanks to your timely reminder, I was not late."],
+    ["出现问题时，要及时解决。", "Chūxiàn wèntí shí, yào jíshí jiějué.", "When problems arise, they must be solved in time."],
+    ["他及时赶到了医院。", "Tā jíshí gǎn dào le yīyuàn.", "He arrived at the hospital in time."],
+    ["这个信息很及时，对我们很有帮助。", "Zhège xìnxī hěn jíshí, duì wǒmen hěn yǒu bāngzhù.", "This information is very timely and helpful to us."]
+  ],
+  "基本": [
+    ["他已经掌握了基本的汉语知识。", "Tā yǐjīng zhǎngwò le jīběn de Hànyǔ zhīshi.", "He has already mastered basic Chinese knowledge."],
+    ["这个项目基本完成了。", "Zhège xiàngmù jīběn wánchéng le.", "This project is basically finished."],
+    ["这些是基本的要求，大家必须做到。", "Zhèxiē shì jīběn de yāoqiú, dàjiā bìxū zuò dào.", "These are basic requirements; everyone must meet them."],
+    ["这个问题的基本情况我已经了解了。", "Zhège wèntí de jīběn qíngkuàng wǒ yǐjīng liǎojiě le.", "I have already understood the basic situation of this problem."]
+  ],
+  "准": [
+    ["这个答案准不准？", "Zhège dá’àn zhǔn bù zhǔn?", "Is this answer accurate or not?"],
+    ["看来他今天不会准了。", "Kànlái tā jīntiān bú huì zhǔn le.", "It seems he won't be on time today."],
+    ["他的话一向很准。", "Tā de huà yíxiàng hěn zhǔn.", "His words have always been accurate."],
+    ["这块表走得很准。", "Zhè kuài biǎo zǒu de hěn zhǔn.", "This watch keeps very accurate time."]
+  ],
+  "死": [
+    ["他养的小鸟突然死了。", "Tā yǎng de xiǎoniǎo tūrán sǐ le.", "The bird he raised suddenly died."],
+    ["我累死了，需要好好休息。", "Wǒ lèi sǐ le, xūyào hǎohāo xiūxi.", "I am dead tired; I need a good rest."],
+    ["他生气得要死。", "Tā shēngqì de yào sǐ.", "He was extremely angry."],
+    ["这棵花快死了，得多浇点儿水。", "Zhè kē huā kuài sǐ le, děi duō jiāo diǎnr shuǐ.", "This flower is almost dying; it needs more water."]
+  ]
+}
